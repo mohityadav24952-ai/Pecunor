@@ -1,6 +1,14 @@
 """Plain-English reasons for a score. Uses only the standard library, because the small server imports it."""
 
 import math
+from collections.abc import Callable
+
+# Fixed lists, so that a code means the same thing in every dataset. Codes start at 1. Code 0 means unknown.
+CURRENCIES = [
+    "Australian Dollar", "Bitcoin", "Brazil Real", "Canadian Dollar", "Euro", "Mexican Peso", "Ruble", "Rupee",
+    "Saudi Riyal", "Shekel", "Swiss Franc", "UK Pound", "US Dollar", "Yen", "Yuan",
+]  # fmt: skip
+PAYMENT_FORMATS = ["ACH", "Bitcoin", "Cash", "Cheque", "Credit Card", "Reinvestment", "Wire"]
 
 
 def money(value: float) -> str:
@@ -17,15 +25,23 @@ def count(value: float) -> str:
     return f"{value:.0f}"
 
 
+def name_of(names: list[str]) -> Callable[[float], str]:
+    return lambda code: names[int(code) - 1] if 1 <= code <= len(names) else "unknown"
+
+
+def choose(yes: str, no: str) -> Callable[[float], str]:
+    return lambda value: yes if value else no
+
+
 # Feature name: (text, how to print the value)
 TEXT = {
     "log_amount": ("Payment amount is {}", money),
-    "pay_currency": ("Currency paid", None),
-    "recv_currency": ("Currency received", None),
-    "payment_format": ("Payment type", None),
-    "cross_currency": ("Currency exchange in this payment", None),
-    "same_bank": ("Whether both accounts are at the same bank", None),
-    "is_self": ("Transfer to the same account", None),
+    "pay_currency": ("Currency paid is {}", name_of(CURRENCIES)),
+    "recv_currency": ("Currency received is {}", name_of(CURRENCIES)),
+    "payment_format": ("Payment type is {}", name_of(PAYMENT_FORMATS)),
+    "cross_currency": ("{}", choose("The payment changes currency", "The payment does not change currency")),
+    "same_bank": ("{}", choose("Both accounts are at the same bank", "The accounts are at different banks")),
+    "is_self": ("{}", choose("Transfer to the same account", "Transfer to a different account")),
     "hour": ("Time of day is {}:00", count),
     "src_out_count_24h": ("Sender made {} payments in the last 24 h", count),
     "src_out_count_72h": ("Sender made {} payments in the last 72 h", count),
@@ -57,6 +73,17 @@ TEXT = {
 }
 
 
+# Used when a feature has no value, because the account has no earlier payment of that kind.
+MISSING = {
+    "src_amount_ratio": "Sender has no earlier payment to compare the amount with",
+    "src_pass_ratio": "Sender received no money in the last 24 h",
+    "src_minutes_since_out": "Sender has no earlier outgoing payment",
+    "src_minutes_since_in": "Sender has no earlier incoming payment",
+    "dst_minutes_since_in": "Receiver has no earlier incoming payment",
+    "dst_minutes_since_out": "Receiver has no earlier outgoing payment",
+}
+
+
 def explain(names: list[str], values: list[float], impact: list[float], limit: int = 4) -> list[dict[str, object]]:
     """The features that raised the score most. `impact` is the SHAP value from LightGBM, in log-odds."""
     order = sorted(range(len(names)), key=lambda i: -impact[i])
@@ -67,10 +94,10 @@ def explain(names: list[str], values: list[float], impact: list[float], limit: i
         text, show = TEXT[names[i]]
         value = values[i]
         if math.isnan(value):
-            text = text.split(" {}")[0].strip() + ": no earlier activity" if "{}" in text else text
+            text = MISSING.get(names[i], "No earlier activity")
         elif names[i] == "cycle_length" and value == 0:
             text = "No money loop found"
-        elif show:
+        else:
             text = text.format(show(value))
         reasons.append({"feature": names[i], "text": text, "impact": round(impact[i], 3)})
     return reasons

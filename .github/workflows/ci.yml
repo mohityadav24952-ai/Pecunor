@@ -16,7 +16,7 @@ jobs:
           - { name: checks, run: "ruff check . && ruff format --check . && mypy" }
           - { name: tests, run: "pytest -m 'not slow and not spark'" }
           - { name: end-to-end, run: "pytest -m slow && python -m muletrace.cli all --config configs/sample.yaml" }
-          - { name: spark, run: "pytest -m spark -rs" }
+          - { name: spark, run: "pytest -m spark -rs && python scripts/rehearse_notebooks.py" }
     name: python (${{ matrix.part.name }})
     steps:
       - uses: actions/checkout@v4

@@ -24,8 +24,8 @@ export default function HowItWorksPage() {
       <section>
         <h2>How to read a case</h2>
         <p>
-          In the money trail, red lines are flagged payments. Grey dashed lines are earlier payments that show where the
-          money came from. Select a line to see why the payment was flagged.
+          In the money trail, red lines are flagged payments. Grey dashed lines are other
+          payments of the same accounts, shown for context. Select a line to see why the payment was flagged.
         </p>
         <p>
           Risk is an estimate of the chance that a payment is laundering. The reasons show what raised the score. They are

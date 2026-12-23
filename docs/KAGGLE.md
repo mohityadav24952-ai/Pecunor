@@ -2,7 +2,8 @@
 
 You need a free Kaggle account. Internet inside a notebook needs a phone-verified account. No card is needed.
 
-**Run time.** Not measured yet. A session may last 12 hours, and the free GPU limit is 30 hours a week. If a session
+**Run time.** Not measured yet on Kaggle. Plan for up to one full session per notebook. Measured on the laptop with
+random data: features for 1M payments take 5 s, so 5M should be quick. Tuning and GNN training are the slow parts. A session may last 12 hours, and the free GPU limit is 30 hours a week. If a session
 stops, nothing is lost: see "If it stops".
 
 ## Part 1: upload the code

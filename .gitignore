@@ -5,8 +5,8 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-data/
-outputs/
+/data/
+/outputs/
 mlruns/
 mlflow.db
 *.db
@@ -17,3 +17,5 @@ next-env.d.ts
 build/
 out/
 *.log
+# Written by next dev
+web/AGENTS.md

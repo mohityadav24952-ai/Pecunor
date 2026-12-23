@@ -15,7 +15,7 @@ lgbm_max_rounds: 1000
 negative_rate: 0.1
 gnn_tune_epochs: 4
 gnn_epochs: 20
-gnn_batch_size: 2048
+gnn_batch_size: 1024
 gnn_fanout: [10, 5]
 bootstrap_rounds: 500
 ablation_seeds: [1]

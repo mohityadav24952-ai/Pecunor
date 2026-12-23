@@ -40,6 +40,11 @@ export function curve(from: Point, to: Point, bend: number): string {
   }
   const dx = to.x - from.x;
   const dy = to.y - from.y;
+  if (dx === 0) {
+    // Same column: leave and arrive at the side, because the account label is below the circle.
+    const side = from.x + 18;
+    return `M ${side} ${from.y} Q ${side + 45 + bend} ${(from.y + to.y) / 2} ${side} ${to.y}`;
+  }
   const length = Math.hypot(dx, dy);
   const gap = 19; // stop at the edge of the account circle
   const start = { x: from.x + (dx / length) * gap, y: from.y + (dy / length) * gap };

@@ -76,5 +76,11 @@ def test_every_feature_has_a_reason_text() -> None:
     reasons = explain(["src_pass_ratio", "src_minutes_since_in", "log_amount"], [0.98, math.nan, 3.0], [2.0, 1.0, -1.0])
     assert [r["text"] for r in reasons] == [
         "Payment is 98% of what the sender received in 24 h",
-        "Sender received money: no earlier activity",
+        "Sender has no earlier incoming payment",
+    ]
+    reasons = explain(["payment_format", "same_bank", "pay_currency"], [1.0, 0.0, 0.0], [3.0, 2.0, 1.0])
+    assert [r["text"] for r in reasons] == [
+        "Payment type is ACH",
+        "The accounts are at different banks",
+        "Currency paid is unknown",
     ]

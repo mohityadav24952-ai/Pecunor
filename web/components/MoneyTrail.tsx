@@ -16,7 +16,7 @@ type Props = {
 /** Short account label. The full number is in the tooltip and in the table. */
 const short = (id: string) => (id.length > 11 ? `…${id.slice(-9)}` : id);
 const describe = (t: Transaction) =>
-  `${t.flagged ? "Flagged payment" : "Earlier payment"}, ${money(t.amount_usd)}, ${t.source} to ${t.target}, ${time(t.time)}`;
+  `${t.flagged ? "Flagged payment" : "Payment that was not flagged"}, ${money(t.amount_usd)}, ${t.source} to ${t.target}, ${time(t.time)}`;
 
 function Edge({ t, d, selected, onSelect }: { t: Transaction; d: string; selected: boolean; onSelect: Props["onSelect"] }) {
   return (
@@ -152,7 +152,7 @@ export function MoneyTrail(props: Props) {
         </li>
         <li>
           <svg width="28" height="10" aria-hidden="true"><path d="M0 5H28" stroke="#7f969f" strokeWidth="2" strokeDasharray="4 4" /></svg>
-          Earlier payment, for context
+          Not flagged, for context
         </li>
         {view === "map" &&
           (["source", "pass-through", "destination"] as const).map((role) => (

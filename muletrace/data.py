@@ -10,13 +10,7 @@ import numpy as np
 
 from muletrace.config import Config
 from muletrace.pipeline import clean_table
-
-# Fixed lists, so that a code means the same thing in every dataset. Code 0 means "unknown".
-CURRENCIES = [
-    "Australian Dollar", "Bitcoin", "Brazil Real", "Canadian Dollar", "Euro", "Mexican Peso", "Ruble", "Rupee",
-    "Saudi Riyal", "Shekel", "Swiss Franc", "UK Pound", "US Dollar", "Yen", "Yuan",
-]  # fmt: skip
-PAYMENT_FORMATS = ["ACH", "Bitcoin", "Cash", "Cheque", "Credit Card", "Reinvestment", "Wire"]
+from muletrace.reasons import CURRENCIES, PAYMENT_FORMATS
 
 
 @dataclass

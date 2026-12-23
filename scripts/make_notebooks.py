@@ -105,7 +105,7 @@ shutil.rmtree(CODE, ignore_errors=True)
 DATA = [
     ("md", "# MuleTrace 1: data and tabular models (CPU)\n\nInputs: the IBM AML dataset and `muletrace_code`. Accelerator: None. Internet: On."),
     ("code", SETUP),
-    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "pyspark==PIN_pyspark"], check=True)\nif not shutil.which("java"):\n    subprocess.run("apt-get -qq update && apt-get -qq install -y openjdk-17-jre-headless", shell=True, check=True)'),
+    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "pyspark==PIN_pyspark", "pytest"], check=True)\nif not shutil.which("java"):\n    subprocess.run("apt-get -qq update && apt-get -qq install -y openjdk-17-jre-headless", shell=True, check=True)'),
     ("code", HELPERS),
     ("md", "## Tests on fake data first\nIf a leakage or Spark test fails here, stop. No later number could be trusted."),
     ("code", 'sh(sys.executable, "-m", "pytest", "tests/test_leakage.py", "tests/test_features.py", "tests/test_split.py", "tests/test_spark_parity.py", "-rs")'),
@@ -121,7 +121,7 @@ DATA = [
 FINAL = [
     ("md", "# MuleTrace 2: GNN and final test (GPU)\n\nInputs: the IBM AML dataset, `muletrace_code`, and the **output of notebook 1**. Accelerator: **GPU T4 x2**. Internet: On."),
     ("code", SETUP),
-    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "torch_geometric==PIN_torch_geometric"], check=True)\ncheck = "import torch; from torch_geometric.nn import GINEConv; print(torch.__version__, torch.cuda.is_available()); torch.zeros(1).cuda()"\nif subprocess.run([sys.executable, "-c", check]).returncode:\n    # Very new PyTorch versions can break PyTorch Geometric. Use the version that MuleTrace was tested with.\n    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==PIN_torch"], check=True)\n    subprocess.run([sys.executable, "-c", check], check=True)'),
+    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "torch_geometric==PIN_torch_geometric", "pytest"], check=True)\ncheck = "import torch; from torch_geometric.nn import GINEConv; print(torch.__version__, torch.cuda.is_available()); torch.zeros(1).cuda()"\nif subprocess.run([sys.executable, "-c", check]).returncode:\n    # Very new PyTorch versions can break PyTorch Geometric. Use the version that MuleTrace was tested with.\n    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==PIN_torch"], check=True)\n    subprocess.run([sys.executable, "-c", check], check=True)'),
     ("code", HELPERS),
     ("code", 'sh(sys.executable, "-m", "pytest", "tests/test_leakage.py", "tests/test_end_to_end.py")'),
     ("md", "## Model 5\nThe state is saved after each epoch. If the session ends, attach this notebook's output as input and run again."),
