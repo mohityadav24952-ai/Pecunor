@@ -8,6 +8,7 @@
 """
 
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -145,6 +146,7 @@ def train_gnn(
     seed: int,
     checkpoint: Path,
     patience: int = 5,
+    check_time: Callable[[], None] = lambda: None,
 ) -> tuple[EdgeGNN, dict[str, Any]]:
     """Train and keep the epoch with the best validation PR-AUC.
 
@@ -174,6 +176,7 @@ def train_gnn(
         state, best_model = saved["state"], saved["best_model"]
 
     while state["epoch"] < epochs and state["epoch"] - state["best_epoch"] < patience:
+        check_time()
         started = time.time()
         epoch = state["epoch"] + 1
         rng = np.random.default_rng([seed, epoch])

@@ -1,6 +1,7 @@
 """Training and validation stages. Every result is saved, and a finished step is skipped on the next run."""
 
 import json
+import os
 import time
 from collections.abc import Callable
 from functools import cached_property
@@ -20,6 +21,7 @@ from muletrace.metrics import best_f1_threshold, pr_auc, threshold_scores
 
 LGBM_MODELS = {"lgbm_tabular": TABULAR, "lgbm_graph": ALL_FEATURES}
 ABLATIONS = {f"without_{g}": columns_of([k for k in GROUPS if k != g]) for g in ["history", *GRAPH_GROUPS]}
+TIME_IS_UP = 75  # exit code
 MAIN_MODELS = ["rules", "logistic", "lgbm_tabular", "lgbm_graph", "gnn"]
 
 
@@ -108,6 +110,13 @@ class Experiment:
         return gnn.BatchBuilder(self.data, self.x, self.ledger, self.train, self.cfg.gnn_fanout)
 
 
+def check_time() -> None:
+    """Stop cleanly before the notebook's time limit. MULETRACE_DEADLINE is a Unix time, set by the notebook."""
+    if time.time() > float(os.environ.get("MULETRACE_DEADLINE", "inf")):
+        print("Time limit reached. Everything finished so far is saved. Run again to continue.", flush=True)
+        raise SystemExit(TIME_IS_UP)
+
+
 def track(cfg: Config, name: str, params: dict[str, Any], metrics: dict[str, float]) -> None:
     """Save one run to the local MLflow database."""
     import mlflow
@@ -128,6 +137,7 @@ def tune(
     path = exp.cfg.output_dir / "tuning" / f"{name}.json"
     trials = read_json(path, [])
     for number in range(len(trials), exp.cfg.tuning_trials):
+        check_time()
         params = space(np.random.default_rng([2024, number]))
         started = time.time()
         score = evaluate(params, number)
@@ -180,6 +190,7 @@ def train_tabular(exp: Experiment) -> None:
         if name in LGBM_MODELS:
             best = tune(exp, name, tabular.lgbm_search_space, evaluate)
         for s in todo:
+            check_time()
             started = time.time()
             model = tabular.fit_lgbm(train, val, columns, best, cfg.lgbm_max_rounds, seed=s)
             model.save_model(str(exp.model_path(name, s)), num_iteration=model.best_iteration)
@@ -200,7 +211,7 @@ def train_gnn(exp: Experiment) -> None:
     def fit(params: dict[str, float], epochs: int, seed: int, name: str) -> tuple[Any, dict[str, Any]]:
         return gnn.train_gnn(
             builder, exp.y, exp.train, exp.val, params, epochs, cfg.gnn_batch_size, cfg.negative_rate, seed,
-            cfg.output_dir / "checkpoints" / f"{name}.pt",
+            cfg.output_dir / "checkpoints" / f"{name}.pt", check_time=check_time,
         )  # fmt: skip
 
     def evaluate(params: dict[str, float], number: int) -> float:

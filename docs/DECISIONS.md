@@ -1,0 +1,32 @@
+# Decisions
+
+Each line has the choice and the reason. Newest at the bottom.
+
+| No | Decision | Reason |
+|---|---|---|
+| 1 | Predict per transaction, not per account | Matches the dataset paper and gives an investigator an exact payment to check |
+| 2 | Remove the days after 10 September from train, validation and headline test. Report them separately | Those days are mostly laundering, so the date gives the answer. The dataset author also advises this |
+| 3 | No date, day number or weekday as a feature | In a 10 day file, a weekday is almost a date |
+| 4 | Split at whole days, choosing the two boundaries closest to 60/20/20 | Same rule as the paper's code, and a daily alert budget needs whole days. The exact shares depend on daily volume, so they are printed with the results |
+| 5 | "Past" means a strictly earlier minute | Timestamps have no seconds, so the order inside one minute is unknown |
+| 6 | One Numba program for all history and graph features | One place for the past-only rule. Fast enough for 5M rows without a graph database |
+| 7 | Windows of 24 and 72 hours. Two-hop searches read at most 50 recent payments per account, partner counts at most 500 | Hub accounts have very many payments. A limit keeps time and memory under control. Effect: counts above 500 look like 500 |
+| 8 | "Tabular" = the payment and plain totals of the account's own statement. "Graph" = anything that needs partners or flow through an account | Gives the tabular model a strong and fair history. Groups are also tested one by one, because this border can be argued |
+| 9 | Own neighbour sampler instead of PyG `LinkNeighborLoader` | Edge-level time filters in PyG need an extra compiled package. Our sampler shares the past-only code with the features and has its own leakage test |
+| 10 | Two GINE layers per step, one in each direction, with edge updates and marks for the two scored accounts | Directed multigraph: repeated payments stay separate, and money in differs from money out. Similar ideas: Egressy et al., 2024 |
+| 11 | The GNN also gets the tabular features of model 3 | Then model 4 against model 5 compares hand-made graph features with learned ones, and nothing else |
+| 12 | Random search with the same number of trials for models 3, 4 and 5 | Simple and fair by count. GNN trials use fewer epochs, which is a disadvantage for the GNN. Wall time is logged so readers can judge |
+| 13 | GNN trains on all laundering rows and 10% of normal rows, drawn again each epoch | Saves GPU hours. The graph itself is always complete. Validation weights restore the true rate |
+| 14 | Weighted loss for imbalance, no oversampling or SMOTE | Fake rows would create fake graph edges |
+| 15 | Platt scaling on validation for probabilities | Class weights distort probabilities. Two numbers are enough and keep the ranking |
+| 16 | Budget of 500 alerts per day, with a curve from 100 to 2,000 | Fixed before any of our results existed. A round number that a team could review |
+| 17 | Bootstrap over laundering schemes and sender accounts | Payments of one scheme are related. Treating them as independent makes intervals too narrow |
+| 18 | The app serves the better of the two LightGBM models on validation | Runs on 512 MB without PyTorch. If the GNN is better, the results page still says so |
+| 19 | Render for the API, Neon for PostgreSQL, Vercel for the dashboard | Hugging Face Docker Spaces need a paid plan. Render's free database expires after 30 days |
+| 20 | Static dashboard with built-in demo cases | Works when the free server sleeps |
+| 21 | One investigator account from environment variables | A user system adds risk and no learning value here |
+| 22 | DuckDB on the laptop, Spark on Kaggle and in CI | No Java on the laptop. A parity test proves equal rows |
+| 23 | torch 2.10, not the newest | torch 2.16 removed `torch.jit.script`, and torch_geometric 2.8.1 then fails to import |
+| 24 | Plain CSS and hand-made SVG charts | Few charts, small download, no chart library to learn |
+| 25 | MIT licence for the code. The IBM data keeps its own licence | Common choice for a portfolio |
+| 26 | Release 2 not started | The rule is that all Release 1 tests must pass first, and A13 to A15 need GitHub and Kaggle |
