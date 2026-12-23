@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+data/
+outputs/
+mlruns/
+mlflow.db
+*.db
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+build/
