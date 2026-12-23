@@ -1,4 +1,4 @@
-"""Charts for the reports. Colours are from the Okabe-Ito set, which is safe for colour-blind readers."""
+"""Charts for the reports. The dashboard uses the same colour for the same model."""
 
 from pathlib import Path
 from typing import Any
@@ -8,8 +8,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-COLOURS = {"rules": "#767676", "logistic": "#CC79A7", "lgbm_tabular": "#0072B2", "lgbm_graph": "#009E73",
-           "gnn": "#D55E00"}  # fmt: skip
+COLOURS = {"rules": "#767676", "logistic": "#d28e05", "lgbm_tabular": "#257de0", "lgbm_graph": "#e2611f",
+           "gnn": "#00a888"}  # fmt: skip
 NAMES = {"rules": "Rules", "logistic": "Logistic Regression", "lgbm_tabular": "LightGBM, tabular",
          "lgbm_graph": "LightGBM, tabular + graph", "gnn": "GNN"}  # fmt: skip
 

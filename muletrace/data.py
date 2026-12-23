@@ -76,10 +76,12 @@ def choose_split(day_counts: list[int]) -> Split:
 def split_from_clean(cfg: Config) -> Split:
     """Choose the split from day counts only. No label is read."""
     counts = dict(
-        duckdb.sql(
+        duckdb.connect()
+        .execute(
             f"SELECT date_diff('day', DATE '{cfg.primary_start}', day::DATE), count(*) "
             f"FROM {clean_table(cfg)} WHERE in_primary GROUP BY 1"
-        ).fetchall()
+        )
+        .fetchall()
     )
     n_days = (cfg.primary_end - cfg.primary_start).days + 1
     return choose_split([counts.get(d, 0) for d in range(n_days)])
@@ -142,6 +144,5 @@ def load_data(cfg: Config) -> tuple[TxData, Split]:
 def account_names(cfg: Config) -> list[str]:
     """Account code to account name, in the same order as `load_data`."""
     table = clean_table(cfg)
-    return [
-        r[0] for r in duckdb.sql(f"SELECT src AS a FROM {table} UNION SELECT dst FROM {table} ORDER BY a").fetchall()
-    ]
+    rows = duckdb.connect().execute(f"SELECT src AS a FROM {table} UNION SELECT dst FROM {table} ORDER BY a").fetchall()
+    return [r[0] for r in rows]

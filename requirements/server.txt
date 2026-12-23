@@ -1,0 +1,11 @@
+# API only. Keep PyTorch, Spark and training packages out of this file.
+fastapi==0.168.4
+starlette==1.11.2
+pydantic==2.14.4
+uvicorn==0.58.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+pyjwt==2.15.1
+lightgbm==4.7.0
+numpy==2.5.5
+scipy==1.18.1

@@ -90,8 +90,10 @@ def run_duckdb(cfg: Config) -> dict[str, Any]:
     con = duckdb.connect()
     con.execute("SET preserve_insertion_order = false")
     columns = "{" + ", ".join(f"'{c}': 'VARCHAR'" for c in RAW_COLUMNS) + "}"
+    # The format is fixed, so nothing is guessed from the first rows.
     source = (
-        f"read_csv('{cfg.raw_csv.as_posix()}', header=false, skip=1, delim=',', columns={columns}, null_padding=true)"
+        f"read_csv('{cfg.raw_csv.as_posix()}', auto_detect=false, header=false, skip=1, delim=',', quote='\"', "
+        f"columns={columns}, null_padding=true)"
     )
     con.execute(
         f"CREATE TABLE checked AS SELECT *, {REJECT_SQL} AS reason FROM ({NORMALISE_SQL.format(source=source)})"

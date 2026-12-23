@@ -1,0 +1,19 @@
+# Free web service on Render. Secrets are typed in the Render dashboard, never here.
+services:
+  - type: web
+    name: muletrace-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: INVESTIGATOR_USERNAME
+        value: investigator
+      - key: INVESTIGATOR_PASSWORD_HASH
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

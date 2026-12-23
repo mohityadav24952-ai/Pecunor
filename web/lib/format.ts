@@ -1,0 +1,35 @@
+import type { ModelName, Status } from "./types";
+
+export const MODELS: Record<ModelName, { name: string; colour: string }> = {
+  rules: { name: "Rules", colour: "#767676" },
+  logistic: { name: "Logistic Regression", colour: "#d28e05" },
+  lgbm_tabular: { name: "LightGBM, tabular", colour: "#257de0" },
+  lgbm_graph: { name: "LightGBM, tabular and graph", colour: "#e2611f" },
+  gnn: { name: "Graph neural network", colour: "#00a888" },
+};
+export const MODEL_ORDER = Object.keys(MODELS) as ModelName[];
+
+export const STATUS_TEXT: Record<Status, string> = {
+  new: "New",
+  open: "Open",
+  escalated: "Escalated",
+  dismissed: "Dismissed",
+};
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+export const money = (value: number) => usd.format(value);
+
+export const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
+
+/** Very high and very low risks are not rounded to 100% or 0%, because the model is never certain. */
+export function riskText(risk: number): string {
+  if (risk > 0.99) return "over 99%";
+  if (risk < 0.01) return "under 1%";
+  return percent(risk);
+}
+
+export function time(iso: string): string {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  return `${day}, ${d.toISOString().slice(11, 16)}`;
+}
