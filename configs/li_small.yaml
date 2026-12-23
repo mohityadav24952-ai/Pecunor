@@ -1,0 +1,21 @@
+# Final robustness test only. IBM AMLworld LI-Small (synthetic, lower laundering rate).
+name: li_small
+data_kind: ibm_li_small
+raw_csv: /kaggle/input/ibm-transactions-for-anti-money-laundering-aml/LI-Small_Trans.csv
+patterns_txt: /kaggle/input/ibm-transactions-for-anti-money-laundering-aml/LI-Small_Patterns.txt
+work_dir: /kaggle/working/li_small/work
+output_dir: /kaggle/working/li_small/outputs
+primary_start: "2022-09-01"
+primary_end: "2022-09-10"
+seeds: [1, 2, 3]
+daily_budget: 500
+budget_curve: [100, 200, 500, 1000, 2000]
+tuning_trials: 12
+lgbm_max_rounds: 1000
+negative_rate: 0.1
+gnn_tune_epochs: 4
+gnn_epochs: 20
+gnn_batch_size: 2048
+gnn_fanout: [10, 5]
+bootstrap_rounds: 500
+ablation_seeds: [1]

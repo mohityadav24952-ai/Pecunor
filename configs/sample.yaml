@@ -1,0 +1,21 @@
+# Tiny fake dataset. It proves that the code runs. It says nothing about model quality.
+name: sample
+data_kind: sample
+raw_csv: data/sample/raw/Sample_Trans.csv
+patterns_txt: data/sample/raw/Sample_Patterns.txt
+work_dir: data/sample/work
+output_dir: outputs/sample
+primary_start: "2022-09-01"
+primary_end: "2022-09-10"
+seeds: [1, 2, 3]
+daily_budget: 20
+budget_curve: [5, 10, 20, 50]
+tuning_trials: 2
+lgbm_max_rounds: 60
+negative_rate: 0.5
+gnn_tune_epochs: 1
+gnn_epochs: 2
+gnn_batch_size: 512
+gnn_fanout: [6, 3]
+bootstrap_rounds: 100
+ablation_seeds: [1]
