@@ -31,3 +31,6 @@ Each line has the choice and the reason. Newest at the bottom.
 | 25 | MIT licence for the code. The IBM data keeps its own licence | Common choice for a portfolio |
 | 26 | Release 2 not started | The rule is that all Release 1 tests must pass first, and A13 to A15 need GitHub and Kaggle |
 | 27 | GNN batch size 1024, not 2048. Set before any result existed | Measured on random data: the largest model keeps about 14 KB per edge, so 2048 payments need about 8 GB, and up to about 13 GB if every account is busy. That is too close to the 15 to 16 GB of a free Kaggle T4 |
+| 28 | The money trail is the first thing on the dashboard, with a replay | It is what makes this project different from a table of alerts. A visitor understands it in seconds |
+| 29 | Red means flagged money. Hanken Grotesk is the only font, and it is served from our own site | One strong colour with one meaning is easy to read. No request goes to a font server |
+| 30 | "Same journey" highlights only payments that can follow each other in time | Money cannot leave an account before it arrives. This is a possible path, not proof |

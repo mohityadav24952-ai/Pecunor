@@ -33,3 +33,12 @@ export function time(iso: string): string {
   const day = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return `${day}, ${d.toISOString().slice(11, 16)}`;
 }
+
+/** Time between two moments in words: "13 minutes", "29 hours". */
+export function span(from: string, to: string): string {
+  const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60000);
+  const [n, unit] = minutes < 90 ? [minutes, "minute"] : [Math.round(minutes / 60), "hour"];
+  return `${n} ${unit}${n === 1 ? "" : "s"}`;
+}
+
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

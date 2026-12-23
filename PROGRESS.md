@@ -12,6 +12,8 @@ Release 2 is not started, because three Release 1 acceptance tests are still ope
 - Full sample run: `run.py sample`. The export is published in `server/data` and `web/public/demo`.
 - Browser check on desktop and mobile: all four pages, login, wrong password, open, note, escalate, audit log, and demo
   cases with the API switched off.
+- Dashboard redesign: moving money trail on the first page, replay, same-journey highlight, trail shape per case. Checked
+  again in the browser on desktop and mobile, with and without the API.
 - Rehearsal of both Kaggle notebooks on fake data: `python scripts/rehearse_notebooks.py`.
 
 ## Acceptance tests
@@ -28,6 +30,7 @@ Release 2 is not started, because three Release 1 acceptance tests are still ope
 Docker image, GitHub Actions, PostgreSQL on Neon, Render, Vercel, any GPU run, any run on IBM data.
 
 ## Blocked: only the owner can do these
+0. Final project name. Rename before the Kaggle upload. In the dashboard the name is only in `web/lib/brand.ts`.
 1. Kaggle runs: `docs/KAGGLE.md`.
 2. Push to GitHub, then look at the CI result.
 3. Deployment: `docs/DEPLOYMENT.md`.

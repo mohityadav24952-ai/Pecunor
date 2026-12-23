@@ -1,14 +1,14 @@
-import "@fontsource/atkinson-hyperlegible/400.css";
-import "@fontsource/atkinson-hyperlegible/700.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
 import "./globals.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { Header } from "@/components/Header";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { default: "MuleTrace", template: "%s | MuleTrace" },
+  title: { default: BRAND, template: `%s | ${BRAND}` },
   description: "Graph-based money laundering detection on synthetic data. A student portfolio project.",
 };
 
@@ -16,14 +16,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <a className="skip" href="#content">
-          Skip to content
-        </a>
+        <a className="skip" href="#content">Skip to content</a>
         <Header />
-        <div className="data-note">
-          <p>Student project. Every account and payment here is synthetic. No real bank data is used.</p>
-        </div>
-        <main id="content">{children}</main>
+        <p className="data-note">
+          <span className="wide">Student project. Every account and payment here is synthetic. No real bank data is used.</span>
+        </p>
+        <main id="content" className="wide">{children}</main>
       </body>
     </html>
   );

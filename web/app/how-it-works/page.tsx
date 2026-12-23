@@ -1,15 +1,34 @@
 import type { Metadata } from "next";
 
+import { TrailShape } from "@/components/TrailShape";
+import { BRAND } from "@/lib/brand";
+import { PATTERNS } from "@/lib/patterns";
+
 export const metadata: Metadata = { title: "How it works" };
 
 export default function HowItWorksPage() {
   return (
     <>
-      <h1>How it works</h1>
-      <p>
-        Criminals move money through chains of accounts, often owned by paid helpers called money mules. One payment looks
-        normal. The path of the money does not. MuleTrace looks at both.
-      </p>
+      <div className="question">
+        <h1>One payment looks normal. The path of the money does not.</h1>
+        <p>
+          Criminals move money through chains of accounts, often owned by paid helpers called money mules. {BRAND} looks at
+          each payment and at the path around it.
+        </p>
+      </div>
+      <section>
+        <h2>Eight shapes of laundering</h2>
+        <p>The IBM dataset names these patterns. The results page shows how many payments of each one are found.</p>
+        <ul className="gallery">
+          {Object.values(PATTERNS).map((p) => (
+            <li key={p.name}>
+              <TrailShape links={p.links} width={150} height={84} />
+              <strong>{p.name}</strong>
+              <span>{p.text}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section>
         <h2>From payments to a case</h2>
         <ol className="steps">
@@ -24,8 +43,8 @@ export default function HowItWorksPage() {
       <section>
         <h2>How to read a case</h2>
         <p>
-          In the money trail, red lines are flagged payments. Grey dashed lines are other
-          payments of the same accounts, shown for context. Select a line to see why the payment was flagged.
+          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Grey dashed lines are other
+          payments of the same accounts, shown for context. Press Replay to see the payments in order. Select a line to see why the payment was flagged and which other payments can belong to the same journey.
         </p>
         <p>
           Risk is an estimate of the chance that a payment is laundering. The reasons show what raised the score. They are

@@ -15,6 +15,9 @@ export type Transaction = {
   reasons: Reason[];
 };
 
+/** Sender, receiver, flagged. In time order. */
+export type TrailLink = [source: string, target: string, flagged: boolean];
+
 export type CaseSummary = {
   id: string;
   status: Status;
@@ -25,6 +28,7 @@ export type CaseSummary = {
   first_time: string;
   last_time: string;
   reasons: Reason[];
+  trail: TrailLink[];
 };
 
 export type CaseDetails = CaseSummary & {

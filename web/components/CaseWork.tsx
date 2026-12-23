@@ -54,7 +54,7 @@ export function CaseWork({ item, live, onChange }: Props) {
       {!live && <p className="quiet">Actions and notes need the live server.</p>}
       {live && !loggedIn && (
         <form onSubmit={submitLogin}>
-          <p className="quiet" style={{ margin: 0 }}>
+          <p className="quiet">
             Log in to change this case or add a note.
           </p>
           <div>
@@ -107,7 +107,7 @@ export function CaseWork({ item, live, onChange }: Props) {
       )}
       {item.notes.length > 0 && (
         <>
-          <h2 style={{ marginTop: "1.5rem" }}>Notes</h2>
+          <h3>Notes</h3>
           <ul className="history">
             {item.notes.map((n, i) => (
               <li key={i}>
@@ -122,11 +122,11 @@ export function CaseWork({ item, live, onChange }: Props) {
       )}
       {item.audit.length > 0 && (
         <>
-          <h2 style={{ marginTop: "1.5rem" }}>Audit log</h2>
+          <h3>Audit log</h3>
           <ul className="history">
             {item.audit.map((a, i) => (
               <li key={i}>
-                {a.detail || a.action}
+                {(a.detail || a.action).replace(" -> ", " to ").replace(/^./, (c) => c.toUpperCase())}
                 <div className="quiet">
                   {a.actor}, {time(a.created)} UTC
                 </div>

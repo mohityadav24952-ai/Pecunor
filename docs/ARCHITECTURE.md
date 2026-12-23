@@ -80,7 +80,7 @@ erDiagram
 | Method and path | Login | Purpose |
 |---|---|---|
 | GET /api/health | no | Status |
-| GET /api/cases | no | List, filter by status, page |
+| GET /api/cases | no | List with a small trail shape per case, filter by status, page |
 | GET /api/cases/{id} | no | Transactions, reasons, notes, audit log |
 | GET /api/results | no | Model results file |
 | POST /api/score | no | Score one feature row, strict validation |

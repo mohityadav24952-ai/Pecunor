@@ -25,12 +25,19 @@ async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 4000
   return (await response.json()) as T;
 }
 
-type DemoCase = Omit<CaseDetails, "status" | "notes" | "audit" | "account_count">;
+type DemoCase = Omit<CaseDetails, "status" | "notes" | "audit" | "account_count" | "trail">;
 
 async function demoCases(): Promise<CaseDetails[]> {
   const response = await fetch("/demo/cases.json");
   const body = (await response.json()) as { cases: DemoCase[] };
-  return body.cases.map((c) => ({ ...c, status: "new", notes: [], audit: [], account_count: c.accounts.length }));
+  return body.cases.map((c) => ({
+    ...c,
+    status: "new",
+    notes: [],
+    audit: [],
+    account_count: c.accounts.length,
+    trail: c.transactions.map((t) => [t.source, t.target, t.flagged]),
+  }));
 }
 
 /** Try the server first. If it is asleep, missing or failing, use the saved demo copy. */

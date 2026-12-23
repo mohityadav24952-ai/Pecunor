@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from muletrace.reasons import explain
 from server.database import AuditEntry, Case, Note, connect, load_cases
@@ -82,7 +82,9 @@ class Scorer:
 
 def summary(case: Case) -> dict[str, Any]:
     keys = ("id", "status", "risk", "flagged_count", "total_usd", "first_time", "last_time", "reasons")
-    return {k: getattr(case, k) for k in keys} | {"account_count": len(case.accounts)}
+    # The list page draws a small picture of each case from `trail`.
+    trail = [(t.source, t.target, t.flagged) for t in case.transactions]
+    return {k: getattr(case, k) for k in keys} | {"account_count": len(case.accounts), "trail": trail}
 
 
 def details(case: Case) -> dict[str, Any]:
@@ -192,6 +194,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         query = select(Case) if status is None else select(Case).where(Case.status == status)
         total = db.scalar(select(func.count()).select_from(query.subquery()))
+        query = query.options(selectinload(Case.transactions))  # one extra query, not one per case
         rows = db.scalars(query.order_by(Case.risk.desc(), Case.id).limit(limit).offset(offset))
         return {"total": total, "cases": [summary(c) for c in rows]}
 

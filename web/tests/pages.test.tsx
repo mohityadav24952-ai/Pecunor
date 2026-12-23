@@ -60,6 +60,8 @@ it("shows the trail and reasons, and switches off actions in demo mode", async (
   expect(screen.getByText(/need the live server/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
   expect(screen.getByRole("img", { name: /time order/ })).toBeTruthy();
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
+  expect(document.querySelectorAll(".edge.hidden").length).toBe(1);
 });
 
 it("logs in and escalates a case on the live server", async () => {

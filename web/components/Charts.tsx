@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 
+import { TrailShape } from "@/components/TrailShape";
 import { MODEL_ORDER, MODELS, percent } from "@/lib/format";
+import { PATTERNS } from "@/lib/patterns";
 import type { ModelName, Results } from "@/lib/types";
 
 const W = 520;
@@ -29,7 +31,7 @@ export function LineChart({ title, xName, yName, series, xMax, xText }: LineProp
       ? null
       : s.points.reduce((a, b) => (Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a));
   return (
-    <figure className="chart" style={{ margin: 0 }}>
+    <figure className="chart">
       <figcaption><strong>{title}</strong></figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${yName} against ${xName}.`}
         onPointerLeave={() => setAt(null)}
@@ -40,13 +42,13 @@ export function LineChart({ title, xName, yName, series, xMax, xText }: LineProp
         }}>
         {[0, 0.25, 0.5, 0.75, 1].map((v) => (
           <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#e3eaec" />
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="grid" />
             <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end">{percent(v)}</text>
             <text x={x(v * xMax)} y={H - PAD.bottom + 18} textAnchor="middle">{xText(v * xMax)}</text>
           </g>
         ))}
         <text x={(W + PAD.left) / 2} y={H - 8} textAnchor="middle">{xName}</text>
-        {at !== null && <line x1={x(at)} x2={x(at)} y1={PAD.top} y2={H - PAD.bottom} stroke="#7f969f" />}
+        {at !== null && <line x1={x(at)} x2={x(at)} y1={PAD.top} y2={H - PAD.bottom} className="cursor" />}
         {series.map((s) => (
           <g key={s.name}>
             <polyline points={s.points.map(([a, b]) => `${x(a)},${y(b)}`).join(" ")} fill="none"
@@ -69,7 +71,7 @@ export function LineChart({ title, xName, yName, series, xMax, xText }: LineProp
           );
         })}
       </ul>
-      <p className="quiet" style={{ margin: "0.4rem 0 0" }}>
+      <p className="quiet readout">
         {at === null ? `Vertical axis: ${yName.toLowerCase()}. Point at the chart to read values.` : `At ${xText(at)} ${xName.toLowerCase()}`}
       </p>
     </figure>
@@ -82,16 +84,19 @@ export function PatternBars({ results }: { results: Results }) {
   const { values, pattern_transactions: counts } = results.bootstrap;
   return (
     <div className="chart">
-      <ul className="legend" style={{ margin: "0 0 0.8rem" }}>
+      <ul className="legend">
         {SHOWN.map((m) => (
           <li key={m}><span className="swatch" style={{ background: MODELS[m].colour }} />{MODELS[m].name}</li>
         ))}
       </ul>
       {Object.entries(counts).map(([pattern, n]) => (
         <div className="pattern" key={pattern}>
-          <div>
-            <strong>{pattern === "NONE" ? "No named pattern" : pattern.charAt(0) + pattern.slice(1).toLowerCase()}</strong>
-            <div className="quiet">{n} payments</div>
+          <div className="pattern-name">
+            {PATTERNS[pattern] && <TrailShape links={PATTERNS[pattern].links} width={64} height={40} />}
+            <div>
+              <strong>{PATTERNS[pattern]?.name ?? "No named pattern"}</strong>
+              <div className="quiet">{n} payments</div>
+            </div>
           </div>
           <div className="bars">
             {SHOWN.map((m) => {
@@ -109,6 +114,28 @@ export function PatternBars({ results }: { results: Results }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/** PR-AUC of each model with its 95% interval. The table below it has the same values. */
+export function IntervalChart({ results }: { results: Results }) {
+  const rows = MODEL_ORDER.map((name) => ({ name, ci: results.bootstrap.values[`pr_auc/${name}`]?.ci95 }));
+  const top = Math.max(0.05, ...rows.map((r) => Math.max(results.models[r.name].pr_auc.mean, r.ci?.[1] ?? 0)));
+  const at = (v: number) => `${Math.min((v / top) * 100, 100)}%`;
+  return (
+    <div className="intervals" role="img" aria-label="PR-AUC of each model with its 95% interval. The table below has the values.">
+      {rows.map(({ name, ci }) => (
+        <div className="interval" key={name}>
+          <span>{MODELS[name].name}</span>
+          <div className="track">
+            {ci && <i style={{ left: at(ci[0]), width: `calc(${at(ci[1])} - ${at(ci[0])})`, background: MODELS[name].colour }} />}
+            <b style={{ left: at(results.models[name].pr_auc.mean), background: MODELS[name].colour }} />
+          </div>
+          <span className="number">{results.models[name].pr_auc.mean.toFixed(3)}</span>
+        </div>
+      ))}
+      <p className="quiet">Dot: PR-AUC, mean over training seeds. Bar: 95% interval. Higher is better.</p>
     </div>
   );
 }

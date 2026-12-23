@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { riskText } from "@/lib/format";
-import { bends, curve, layoutMap } from "@/lib/trail";
+import { riskText, span } from "@/lib/format";
+import { bends, curve, journey, layoutMap } from "@/lib/trail";
 import type { Account, Transaction } from "@/lib/types";
 
 const pay = (source: string, target: string, minute: number): Transaction => ({
@@ -35,6 +35,22 @@ describe("money trail layout", () => {
     expect(first).not.toBe(second);
     expect(curve({ x: 1, y: 1 }, { x: 1, y: 1 }, 0)).not.toContain("NaN");
   });
+});
+
+describe("journey of one payment", () => {
+  const trail = [pay("A", "B", 1), pay("X", "B", 9), pay("B", "C", 5), pay("C", "D", 7), pay("C", "E", 3)];
+  it("follows money only in time order", () => {
+    // X paid B too late, and C paid E too early, so both cannot be part of the journey of B to C.
+    expect([...journey(trail, "BC5")].sort()).toEqual(["AB1", "BC5", "CD7"]);
+  });
+  it("stops in a loop", () => {
+    expect(journey([pay("A", "B", 1), pay("B", "A", 2), pay("A", "B", 3)], "BA2").size).toBe(3);
+  });
+});
+
+it("writes a time span in words", () => {
+  expect(span("2022-09-01T00:00:00Z", "2022-09-01T00:13:00Z")).toBe("13 minutes");
+  expect(span("2022-09-01T00:00:00Z", "2022-09-02T05:00:00Z")).toBe("29 hours");
 });
 
 it("never shows a risk of exactly 0% or 100%", () => {

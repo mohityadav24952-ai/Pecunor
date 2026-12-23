@@ -1,6 +1,6 @@
 "use client";
 
-import { curves, LineChart, PatternBars } from "@/components/Charts";
+import { curves, IntervalChart, LineChart, PatternBars } from "@/components/Charts";
 import { useLoad } from "@/components/useLoad";
 import { getResults } from "@/lib/api";
 import { MODEL_ORDER, MODELS, percent } from "@/lib/format";
@@ -54,8 +54,9 @@ function Report({ results }: { results: Results }) {
     <>
       <section>
         <h2>Test results by model</h2>
+        <IntervalChart results={results} />
         <Table results={results} />
-        <p className="quiet" style={{ marginTop: "0.7rem" }}>
+        <p className="quiet">
           The budget is {results.daily_budget} alerts per day. ± is the spread over training seeds.
         </p>
       </section>
@@ -84,7 +85,7 @@ function Report({ results }: { results: Results }) {
             </tbody>
           </table>
         </div>
-        <p className="quiet" style={{ marginTop: "0.7rem" }}>If an interval includes zero, the data does not show a clear difference.</p>
+        <p className="quiet">If an interval includes zero, the data does not show a clear difference.</p>
       </section>
       <section className="chart-grid">
         <LineChart title="Precision and recall" xName="Recall" yName="Precision" series={pr} xMax={1} xText={(v) => percent(v)} />
@@ -110,16 +111,27 @@ function Report({ results }: { results: Results }) {
   );
 }
 
+/** One sentence that answers the research question from the measured difference. */
+function Answer({ results }: { results: Results | null }) {
+  const gain = results?.bootstrap.values["diff/pr_auc/graph_features_gain"];
+  if (!gain) return <p className="answer">Not measured yet. The full training run on Kaggle is not finished, so no number is shown.</p>;
+  const [low, high] = gain.ci95;
+  const size = `${gain.value >= 0 ? "+" : "−"}${Math.abs(gain.value).toFixed(3)}`;
+  const text =
+    low > 0 ? "Yes, graph features help" : high < 0 ? "No, graph features make it worse" : "There is no clear difference";
+  return <p className="answer">{text}: PR-AUC {size}, 95% interval {low.toFixed(3)} to {high.toFixed(3)}.</p>;
+}
+
 export default function ResultsPage() {
   const { data, error } = useLoad("results", getResults);
   const sample = data?.data_kind === "sample";
   return (
     <>
-      <h1>Model results</h1>
-      <p>
-        The question: how much does graph information improve detection over a strong tabular model, and for which
-        laundering patterns?
-      </p>
+      <div className="question">
+        <h1>Does graph information help to find laundering?</h1>
+        {data && <Answer results={sample ? null : data} />}
+        <p>Five models are compared, from simple rules to a graph neural network. The test data is opened only once, after all settings are fixed.</p>
+      </div>
       {error && <p className="message error" role="alert">Results could not be loaded. Reload the page to try again.</p>}
       {!data && !error && <p role="status">Loading results…</p>}
       {data && !sample && <Report results={data} />}
@@ -128,11 +140,10 @@ export default function ResultsPage() {
           <section>
             <h2>IBM HI-Small dataset</h2>
             <Table results={null} />
-            <p style={{ marginTop: "0.9rem" }}>The full training run on Kaggle is not finished. No number is shown until it is.</p>
           </section>
-          <details style={{ marginTop: "2rem" }}>
+          <details>
             <summary>Show the software test on fake sample data</summary>
-            <p className="message error" style={{ maxWidth: "none" }}>
+            <p className="message error">
               These numbers only prove that the code runs. The fake laundering is easy to find on purpose. This is not model performance.
             </p>
             <Report results={data} />

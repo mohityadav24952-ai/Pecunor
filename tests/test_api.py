@@ -75,7 +75,10 @@ def headers(client: TestClient) -> dict[str, str]:
 def test_reading_needs_no_login(client: TestClient) -> None:
     body = client.get("/api/cases?limit=2").json()
     assert body["total"] == 3 and [c["id"] for c in body["cases"]] == ["MT-0001", "MT-0002"]
-    assert client.get("/api/cases/MT-0001").json()["transactions"][0]["amount_usd"] == 100.0
+    details = client.get("/api/cases/MT-0001").json()
+    trail = body["cases"][0]["trail"]
+    assert trail == [[t["source"], t["target"], t["flagged"]] for t in details["transactions"]]
+    assert details["transactions"][0]["amount_usd"] == 100.0
     assert client.get("/api/cases?status=escalated").json()["total"] == 0
 
 
