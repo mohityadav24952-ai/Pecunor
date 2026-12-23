@@ -17,7 +17,7 @@ const STATUSES = ["all", "new", "open", "escalated", "dismissed"] as const;
 function TopCase({ first }: { first: CaseSummary }) {
   const { data } = useLoad(`top-${first.id}`, () => getCase(first.id));
   return (
-    <section className="top-case" aria-labelledby="top-title">
+    <section className="band top-case" aria-labelledby="top-title">
       <div className="top-text">
         <h1 id="top-title">
           {plural(first.flagged_count, "flagged payment")} worth {money(first.total_usd)}, across{" "}
@@ -55,7 +55,7 @@ function CaseTable({ cases }: { cases: CaseSummary[] }) {
       <tbody>
         {cases.map((c) => (
           <tr key={c.id}>
-            <td className="shape-cell"><TrailShape links={c.trail ?? []} /></td>
+            <td className="shape-cell"><TrailShape links={c.trail ?? []} width={140} height={68} /></td>
             <th scope="row">
               <Link href={`/case?id=${c.id}`}>{c.id}</Link>
               <span className="reason">{c.reasons[0]?.text ?? "No single strong reason"}</span>
@@ -100,7 +100,7 @@ export default function CasesPage() {
               ))}
             </div>
           </div>
-          {shown.length ? <CaseTable cases={shown} /> : <p className="message">No cases have this status. Choose another filter.</p>}
+          {shown.length ? <div className="panel"><CaseTable cases={shown} /></div> : <p className="message">No cases have this status. Choose another filter.</p>}
         </section>
       )}
     </>

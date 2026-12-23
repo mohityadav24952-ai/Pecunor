@@ -1,9 +1,11 @@
 "use client";
 
 import { curves, IntervalChart, LineChart, PatternBars } from "@/components/Charts";
+import { TrailShape } from "@/components/TrailShape";
 import { useLoad } from "@/components/useLoad";
 import { getResults } from "@/lib/api";
 import { MODEL_ORDER, MODELS, percent } from "@/lib/format";
+import { ALONE, IN_GRAPH } from "@/lib/patterns";
 import type { MeanStd, Results } from "@/lib/types";
 
 const MISSING = "Not measured yet";
@@ -127,10 +129,22 @@ export default function ResultsPage() {
   const sample = data?.data_kind === "sample";
   return (
     <>
-      <div className="question">
+      <div className="band question split">
+        <div>
         <h1>Does graph information help to find laundering?</h1>
         {data && <Answer results={sample ? null : data} />}
         <p>Five models are compared, from simple rules to a graph neural network. The test data is opened only once, after all settings are fixed.</p>
+        </div>
+        <div className="views">
+          <figure>
+            <TrailShape links={ALONE} width={280} height={56} zoom={1} />
+            <figcaption><strong>Tabular model</strong> Sees one payment and the history of its two accounts.</figcaption>
+          </figure>
+          <figure>
+            <TrailShape links={IN_GRAPH} width={280} height={150} zoom={1} />
+            <figcaption><strong>Graph model</strong> Sees the same payment with the money around it.</figcaption>
+          </figure>
+        </div>
       </div>
       {error && <p className="message error" role="alert">Results could not be loaded. Reload the page to try again.</p>}
       {!data && !error && <p role="status">Loading results…</p>}

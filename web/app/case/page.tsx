@@ -73,35 +73,29 @@ function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange:
   };
   return (
     <>
-      <div className="case-head">
-        <div>
-          <h1>Case {item.id}</h1>
-          <p>
-            {plural(item.flagged_count, "flagged payment")} worth {money(item.total_usd)}, across{" "}
-            {plural(item.accounts.length, "account")} in {span(item.first_time, item.last_time)}.
-          </p>
+      <div className="band">
+        <p className="back"><Link href="/">All cases</Link></p>
+        <div className="case-head">
+          <div>
+            <h1>Case {item.id}</h1>
+            <p>
+              {plural(item.flagged_count, "flagged payment")} worth {money(item.total_usd)}, across{" "}
+              {plural(item.accounts.length, "account")} in {span(item.first_time, item.last_time)}.
+            </p>
+          </div>
+          <dl className="facts">
+            <div><dt>Status</dt><dd><Status value={item.status} /></dd></div>
+            <div><dt>Risk</dt><dd><Risk value={item.risk} /></dd></div>
+            <div><dt>First payment</dt><dd>{time(item.first_time)}</dd></div>
+            <div><dt>Last payment</dt><dd>{time(item.last_time)}</dd></div>
+          </dl>
         </div>
-        <dl className="facts">
-          <div><dt>Status</dt><dd><Status value={item.status} /></dd></div>
-          <div><dt>Risk</dt><dd><Risk value={item.risk} /></dd></div>
-          <div><dt>First payment</dt><dd>{time(item.first_time)}</dd></div>
-          <div><dt>Last payment</dt><dd>{time(item.last_time)}</dd></div>
-        </dl>
-      </div>
-      {loaded.origin === "demo" && <DemoMessage />}
-      <div className="desk">
-        <div className="desk-main">
+        <div className="desk">
           <section aria-labelledby="trail-title">
-            <h2 id="trail-title">Money trail</h2>
+            <h2 id="trail-title" className="sr-only">Money trail</h2>
             <MoneyTrail accounts={item.accounts} transactions={item.transactions} selected={payment.tx_id} focused={focused}
               onSelect={choose} onShowAll={() => setFocused(false)} />
           </section>
-          <section aria-labelledby="payments-title">
-            <h2 id="payments-title">All payments in this case</h2>
-            <PaymentTable items={item.transactions} selected={payment.tx_id} onSelect={choose} />
-          </section>
-        </div>
-        <div className="desk-side">
           <section aria-labelledby="payment-title" aria-live="polite">
             <h2 id="payment-title">Selected payment</h2>
             <p className="amount">{money(payment.amount_usd)}</p>
@@ -113,8 +107,15 @@ function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange:
             </dl>
             {payment.reasons.length > 0 && <Reasons payment={payment} />}
           </section>
-          <CaseWork item={item} live={loaded.origin === "live"} onChange={onChange} />
         </div>
+      </div>
+      {loaded.origin === "demo" && <DemoMessage />}
+      <div className="desk">
+        <section aria-labelledby="payments-title">
+          <h2 id="payments-title">All payments in this case</h2>
+          <PaymentTable items={item.transactions} selected={payment.tx_id} onSelect={choose} />
+        </section>
+        <CaseWork item={item} live={loaded.origin === "live"} onChange={onChange} />
       </div>
     </>
   );
@@ -125,8 +126,9 @@ function CaseLoader() {
   const { data, error, set } = useLoad(`case-${id}`, () => getCase(id));
   return (
     <>
-      <p className="back"><Link href="/">All cases</Link></p>
-      {error && <p className="message error" role="alert">{error}</p>}
+      {error && (
+        <p className="message error" role="alert">{error} <Link href="/">Show all cases</Link></p>
+      )}
       {!data && !error && <p role="status">Loading case…</p>}
       {data && <CaseView key={id} loaded={data} onChange={(c) => set({ data: c, origin: "live" })} />}
     </>

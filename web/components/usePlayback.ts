@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 const MOVE_MS = 700;
-const REST_MS = 180;
+const REST_MS = 260;
 
 export const motionAllowed = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches;

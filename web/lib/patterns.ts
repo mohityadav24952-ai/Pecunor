@@ -2,6 +2,10 @@ import type { TrailLink } from "./types";
 
 const pay = (...pairs: string[]): TrailLink[] => pairs.map((p) => [p.charAt(0), p.charAt(1), true]);
 
+/** The same payment alone, and with the payments around it. */
+export const ALONE = pay("DE");
+export const IN_GRAPH = pay("AD", "BD", "CD", "DE", "DF", "DG");
+
 /** Small example of each of the 8 patterns that the IBM Patterns file names. */
 export const PATTERNS: Record<string, { name: string; text: string; links: TrailLink[] }> = {
   "FAN-OUT": { name: "Fan-out", text: "One account pays many.", links: pay("AB", "AC", "AD") },

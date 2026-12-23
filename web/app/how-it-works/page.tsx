@@ -9,12 +9,15 @@ export const metadata: Metadata = { title: "How it works" };
 export default function HowItWorksPage() {
   return (
     <>
-      <div className="question">
+      <div className="band question split">
+        <div>
         <h1>One payment looks normal. The path of the money does not.</h1>
         <p>
           Criminals move money through chains of accounts, often owned by paid helpers called money mules. {BRAND} looks at
           each payment and at the path around it.
         </p>
+        </div>
+        <TrailShape links={PATTERNS["SCATTER-GATHER"]!.links} width={440} height={240} zoom={1} />
       </div>
       <section>
         <h2>Eight shapes of laundering</h2>

@@ -24,6 +24,8 @@ type Props = {
 type ViewProps = Pick<Props, "accounts" | "transactions" | "onSelect"> & {
   state: (t: Transaction, i: number) => string;
   moving: number | null;
+  /** The replay has just brought money to this account. */
+  reached?: string;
 };
 
 /** Short account label. The full number is in the tooltip and in the table. */
@@ -54,7 +56,7 @@ function Edge({ t, d, width, className, moving, onSelect }: {
       <path className="hit" d={d} />
       <path className="line" d={d} pathLength={moving ? 1 : undefined} strokeWidth={width}
         markerEnd={moving ? undefined : `url(#arrow-${t.flagged ? "flag" : "plain"})`} />
-      {moving && <circle className="coin" r={width / 2 + 4} style={{ offsetPath: `path("${d}")` } as CSSProperties} />}
+      {(moving || className) && <circle className="coin" r={width / 2 + 4} style={{ offsetPath: `path("${d}")` } as CSSProperties} />}
     </g>
   );
 }
@@ -68,7 +70,7 @@ function AccountMark({ account, x, y }: { account: Account; x: number; y: number
 
 const scaled = (width: number): CSSProperties => ({ minWidth: Math.min(width * 0.72, 620), maxWidth: width * 1.45 });
 
-function TrailMap({ accounts, transactions, onSelect, state, moving }: ViewProps) {
+function TrailMap({ accounts, transactions, onSelect, state, moving, reached }: ViewProps) {
   const { points, width, height } = layoutMap(accounts, transactions);
   const offsets = bends(transactions);
   const lines = widths(transactions);
@@ -91,6 +93,7 @@ function TrailMap({ accounts, transactions, onSelect, state, moving }: ViewProps
         return (
           <g key={a.id} className={visible.has(a.id) ? "account" : "account waiting"}>
             <title>{`${a.id}, ${a.role}`}</title>
+            {a.id === reached && <circle className="ring" cx={p.x} cy={p.y} r="15" />}
             <AccountMark account={a} x={p.x} y={p.y} />
             <text x={p.x} y={p.y + 32} textAnchor="middle">{short(a.id)}</text>
           </g>
@@ -161,14 +164,19 @@ export function MoneyTrail({
   const state = (t: Transaction, i: number) => {
     if (i >= shown) return " hidden";
     if (path && !path.has(t.tx_id)) return " pale";
-    return t.tx_id === selected && focused ? " selected" : "";
+    if (!path) return "";
+    return t.tx_id === selected ? " journey selected" : " journey";
   };
   const latest = transactions[shown - 1];
+  // Money counts only after it arrives.
+  const arrived = moving === null ? shown : shown - 1;
+  const total = transactions.reduce((sum, t, i) => (t.flagged && i < arrived ? sum + t.amount_usd : sum), 0);
+  const reached = playing && moving === null ? latest?.target : undefined;
   const View = view === "map" ? TrailMap : Timeline;
   return (
     <div className={simple ? "stage simple" : "stage"}>
       <div className="trail" tabIndex={0} role="group" aria-label="Money trail, scrollable">
-        <View {...{ accounts, transactions, onSelect, state, moving }} />
+        <View {...{ accounts, transactions, onSelect, state, moving, reached }} />
       </div>
       <div className="player">
         <button className="play" onClick={toggle}>
@@ -180,7 +188,8 @@ export function MoneyTrail({
         <input type="range" min={0} max={transactions.length} value={shown} aria-label="Payments shown"
           aria-valuetext={`${shown} of ${transactions.length} payments`} onChange={(e) => seek(Number(e.target.value))} />
         <span className="player-text">
-          {latest ? `${time(latest.time)} UTC, ${money(latest.amount_usd)}` : "Start"}
+          <strong>{money(total)}</strong> flagged
+          <span className="quiet">{latest ? `${time(latest.time)} UTC` : "Start"}</span>
         </span>
         {focused && onShowAll && <button onClick={onShowAll}>Show all</button>}
         {!simple && (

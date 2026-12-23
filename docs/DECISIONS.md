@@ -34,3 +34,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 28 | The money trail is the first thing on the dashboard, with a replay | It is what makes this project different from a table of alerts. A visitor understands it in seconds |
 | 29 | Red means flagged money. Hanken Grotesk is the only font, and it is served from our own site | One strong colour with one meaning is easy to read. No request goes to a font server |
 | 30 | "Same journey" highlights only payments that can follow each other in time | Money cannot leave an account before it arrives. This is a possible path, not proof |
+| 31 | Dark stage at the top of each page, light page below | The money trail stands out on dark. Tables and forms are easier to read on light |
