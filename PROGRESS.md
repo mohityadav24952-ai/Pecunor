@@ -30,7 +30,6 @@ Release 2 is not started, because three Release 1 acceptance tests are still ope
 Docker image, GitHub Actions, PostgreSQL on Neon, Render, Vercel, any GPU run, any run on IBM data.
 
 ## Blocked: only the owner can do these
-0. Final project name. Rename before the Kaggle upload. In the dashboard the name is only in `web/lib/brand.ts`.
 1. Kaggle runs: `docs/KAGGLE.md`.
 2. Push to GitHub, then look at the CI result.
 3. Deployment: `docs/DEPLOYMENT.md`.
@@ -41,7 +40,7 @@ Owner, now (then follow `docs/KAGGLE.md`):
 .venv\Scripts\python run.py kaggle
 ```
 
-New chat, after `outputs\muletrace_results.zip` is there:
+New chat, after `outputs\pecunor_results.zip` is there:
 1. Unpack it to `outputs\hi_small`. Check `test_log.json` (one opening), the quality report, `tail_probe`, and look for
    leakage if any score looks too good.
 2. `.venv\Scripts\python scripts\fill_results.py outputs\hi_small\results.json`

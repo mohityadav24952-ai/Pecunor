@@ -6,9 +6,9 @@ from pathlib import Path
 import duckdb
 from conftest import small_config
 
-from muletrace.config import Config
-from muletrace.generator import HEADER
-from muletrace.pipeline import clean_table, read_patterns, run_duckdb
+from pecunor.config import Config
+from pecunor.generator import HEADER
+from pecunor.pipeline import clean_table, read_patterns, run_duckdb
 
 
 def fetch(cfg: Config) -> list[tuple]:

@@ -1,6 +1,6 @@
 *
 !requirements/server.txt
-!muletrace/__init__.py
-!muletrace/reasons.py
+!pecunor/__init__.py
+!pecunor/reasons.py
 !server
 **/__pycache__

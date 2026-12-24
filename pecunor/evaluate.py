@@ -5,8 +5,8 @@ from typing import Any
 
 import numpy as np
 
-from muletrace.experiment import ABLATIONS, MAIN_MODELS, Experiment, calibrate, freeze, read_json, write_json
-from muletrace.metrics import (
+from pecunor.experiment import ABLATIONS, MAIN_MODELS, Experiment, calibrate, freeze, read_json, write_json
+from pecunor.metrics import (
     calibration,
     cluster_weights,
     daily_alerts,
@@ -170,8 +170,8 @@ def tail_probe(exp: Experiment) -> dict[str, Any]:
 
 def error_analysis(exp: Experiment, frozen: dict[str, Any]) -> list[dict[str, Any]]:
     """Where the served model misses laundering and raises false alerts, at the daily budget."""
-    from muletrace.data import PAYMENT_FORMATS
-    from muletrace.features import ALL_FEATURES
+    from pecunor.data import PAYMENT_FORMATS
+    from pecunor.features import ALL_FEATURES
 
     rows, y = exp.test, exp.y[exp.test]
     score = exp.load_score(frozen["served_model"], frozen["served_seed"], "test")
@@ -229,8 +229,8 @@ def run_final_test(exp: Experiment, reason: str | None = None) -> dict[str, Any]
 
 def robustness(source: Experiment, target: Experiment) -> dict[str, Any]:
     """Final check on another dataset: use the models as they are, then retrain with the same settings."""
-    from muletrace import tabular
-    from muletrace.experiment import LGBM_MODELS
+    from pecunor import tabular
+    from pecunor.experiment import LGBM_MODELS
 
     y, day = target.y[target.test], target.data.day[target.test]
     out: dict[str, Any] = {

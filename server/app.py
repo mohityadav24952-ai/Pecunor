@@ -19,12 +19,12 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from muletrace.reasons import explain
+from pecunor.reasons import explain
 from server.database import AuditEntry, Case, Note, connect, load_cases
 from server.security import RateLimiter, check_password, create_token, read_token
 from server.settings import Settings, load_settings
 
-log = logging.getLogger("muletrace")
+log = logging.getLogger("pecunor")
 MAX_BODY_BYTES = 64_000
 Status = Literal["new", "open", "escalated", "dismissed"]
 # Action: (statuses it is allowed from, new status)
@@ -125,7 +125,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="MuleTrace API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Pecunor API", version="0.1.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

@@ -29,7 +29,7 @@ Rank synthetic bank transactions by laundering risk, so that a person can review
 ## Comparison with the paper
 Our numbers must not be put next to the paper's F1 numbers as if they were equal. Differences:
 
-| Topic | Paper | MuleTrace |
+| Topic | Paper | Pecunor |
 |---|---|---|
 | Days after 10 September | No mention of removing them | Removed |
 | Date as a feature | GNN uses `Timestamp` | Not used |

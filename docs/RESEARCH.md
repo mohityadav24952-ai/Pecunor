@@ -1,7 +1,7 @@
 # Research notes
 
 All links below were opened on 2026-12-23. Numbers are copied from the linked source and belong to that source.
-They are **not** MuleTrace results.
+They are **not** Pecunor results.
 
 ## 1. The dataset paper
 
@@ -35,7 +35,7 @@ Table 3 is a useful warning: boosted trees trained on other HI data score about 
 1. `Timestamp` is an edge feature. With the date tail described below, this can reveal the label.
 2. The test graph holds **all** transactions, and neighbour sampling has no time filter. So a scored
    transaction can receive messages from **later** transactions in the same period. The paper describes this as
-   classifying a batch. MuleTrace is stricter: only strictly earlier transactions are visible.
+   classifying a batch. Pecunor is stricter: only strictly earlier transactions are visible.
 3. The test F1 is computed every epoch, but the reported epoch is chosen by validation F1.
 
 ## 2. The date trap
@@ -50,7 +50,7 @@ Table 3 is a useful warning: boosted trees trained on other HI data score about 
 - **The two sources disagree** (creator: no legitimate rows; audit: 57 to 73%). Our data-quality report measures
   this directly. Until the real file is processed the value is "Not measured yet".
 
-What MuleTrace does: the tail is removed from train, validation and headline test; it is reported separately; no
+What Pecunor does: the tail is removed from train, validation and headline test; it is reported separately; no
 feature contains a date, day number or weekday; and a "date-only" probe shows how much a cheat would gain.
 
 ## 3. Follow-up work and common mistakes
@@ -70,12 +70,12 @@ comparing with the paper when the setup differs.
 
 | Project | What it does | Lesson |
 |---|---|---|
-| https://github.com/pinheiro-dataworks/muletrace | **Same name, same IBM data.** Account-level daily score, money tracer, checked copilot, AWS | See section 6 |
+| https://github.com/pinheiro-dataworks/muletrace | **Same IBM data, and the first name of this project.** Account-level daily score, money tracer, checked copilot, AWS | See section 6 |
 | https://github.com/namiqsarxanli-creator/graph-aml | Transaction-level GNN and LightGBM, leakage tests, cluster bootstrap, FastAPI | Closest in method |
 | https://github.com/monishareddi/aml-graph | GNN and XGBoost. Its test period is stated as 8 to 18 September, so it includes the tail | Shows why the tail matters |
 | https://github.com/Vineel12/Layerwise-AML | XGBoost with graph features against Multi-GNN | Notes that the Kaggle file differs from the paper's description, so even matching setups may not be comparable |
 
-**What is honestly different here.** None of the single ideas is new. MuleTrace combines them in this way:
+**What is honestly different here.** None of the single ideas is new. Pecunor combines them in this way:
 1. The GNN and the "tabular + graph" LightGBM both get the *same* tabular base. The only difference is hand-made graph
    features against learned message passing, which is exactly the research question.
 2. The GNN uses strict past-only neighbour sampling, tested with the same "delete the future" test as the features.
@@ -105,10 +105,10 @@ required, stop. The dashboard still works with its built-in demo cases and no ba
 
 ## 6. Is the name free?
 
-No. A GitHub search for "muletrace" returned 55 repositories, and pinheiro-dataworks/muletrace is very close in topic. A
-web search found no commercial product with this name, but that is not a trademark check. The name is kept because the
-owner chose it. The full title "MuleTrace: Graph-Based Money Laundering Detection" is used and the similar project is
-credited here. Renaming before publishing is worth considering.
+The first name was MuleTrace. It was not free: a GitHub search for "muletrace" returned 55 repositories, and
+pinheiro-dataworks/muletrace is very close in topic. So the project was renamed to Pecunor on 2026-12-24. A web search, a
+GitHub name search, PyPI and npm showed no other project named Pecunor on that day. Trademarks and domains were not
+checked. "Pecunia" is an existing banking app for Mac with a similar name.
 
 ## 7. Licence of the data
 

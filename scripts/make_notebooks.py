@@ -22,13 +22,13 @@ def find(name):
     return hits[0]
 
 shutil.rmtree(CODE, ignore_errors=True)
-archives = sorted(INPUT.rglob("muletrace_code.zip"))
+archives = sorted(INPUT.rglob("pecunor_code.zip"))
 if archives:
     zipfile.ZipFile(archives[0]).extractall(CODE)
 else:  # Kaggle usually unpacks an uploaded ZIP by itself
     shutil.copytree(find("cli.py").parent.parent, CODE)
 
-for saved in sorted(INPUT.rglob("muletrace_state_*.zip"), key=lambda p: p.name):  # "data" before "full"
+for saved in sorted(INPUT.rglob("pecunor_state_*.zip"), key=lambda p: p.name):  # "data" before "full"
     print("restoring", saved)
     zipfile.ZipFile(saved).extractall(WORK)
 os.chdir(CODE)
@@ -59,7 +59,7 @@ def sh(*command):
 
 # Kaggle stops a session after 12 hours and may lose its files. Stop by ourselves after 10.5 hours.
 import time
-os.environ["MULETRACE_DEADLINE"] = str(time.time() + 10.5 * 3600)
+os.environ["PECUNOR_DEADLINE"] = str(time.time() + 10.5 * 3600)
 FINISHED = True
 
 def stage(name, config="hi_small", *extra):
@@ -68,14 +68,14 @@ def stage(name, config="hi_small", *extra):
     if not FINISHED:
         return print("skipped, time limit reached:", name)
     try:
-        sh(sys.executable, "-m", "muletrace.cli", name, "--config", f"configs/{config}.yaml", *extra)
+        sh(sys.executable, "-m", "pecunor.cli", name, "--config", f"configs/{config}.yaml", *extra)
     except TimeoutError:
         FINISHED = False
         print("NOT FINISHED. Attach this notebook's output as an input and run it again.")
 
 def save_state(name, folders):
     """Pack folders into one ZIP. Attach this notebook's output as input to continue from here."""
-    target = WORK / f"muletrace_state_{name}.zip"
+    target = WORK / f"pecunor_state_{name}.zip"
     temporary = target.with_suffix(".tmp")
     with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
         for folder in folders:
@@ -90,7 +90,7 @@ RESULTS = """
 import json
 out = WORK / "hi_small/outputs"
 if FINISHED:
-    with zipfile.ZipFile(WORK / "muletrace_results.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(WORK / "pecunor_results.zip", "w", zipfile.ZIP_DEFLATED) as z:
         for path in sorted(out.rglob("*")):
             if path.is_file() and path.parent.name not in ("checkpoints", "scores"):
                 z.write(path, path.relative_to(out))
@@ -103,7 +103,7 @@ shutil.rmtree(CODE, ignore_errors=True)
 """
 
 DATA = [
-    ("md", "# MuleTrace 1: data and tabular models (CPU)\n\nInputs: the IBM AML dataset and `muletrace_code`. Accelerator: None. Internet: On."),
+    ("md", "# Pecunor 1: data and tabular models (CPU)\n\nInputs: the IBM AML dataset and `pecunor_code`. Accelerator: None. Internet: On."),
     ("code", SETUP),
     ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "pyspark==PIN_pyspark", "pytest"], check=True)\nif not shutil.which("java"):\n    subprocess.run("apt-get -qq update && apt-get -qq install -y openjdk-17-jre-headless", shell=True, check=True)'),
     ("code", HELPERS),
@@ -119,16 +119,16 @@ DATA = [
 ]  # fmt: skip
 
 FINAL = [
-    ("md", "# MuleTrace 2: GNN and final test (GPU)\n\nInputs: the IBM AML dataset, `muletrace_code`, and the **output of notebook 1**. Accelerator: **GPU T4 x2**. Internet: On."),
+    ("md", "# Pecunor 2: GNN and final test (GPU)\n\nInputs: the IBM AML dataset, `pecunor_code`, and the **output of notebook 1**. Accelerator: **GPU T4 x2**. Internet: On."),
     ("code", SETUP),
-    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "torch_geometric==PIN_torch_geometric", "pytest"], check=True)\ncheck = "import torch; from torch_geometric.nn import GINEConv; print(torch.__version__, torch.cuda.is_available()); torch.zeros(1).cuda()"\nif subprocess.run([sys.executable, "-c", check]).returncode:\n    # Very new PyTorch versions can break PyTorch Geometric. Use the version that MuleTrace was tested with.\n    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==PIN_torch"], check=True)\n    subprocess.run([sys.executable, "-c", check], check=True)'),
+    ("code", 'subprocess.run([sys.executable, "-m", "pip", "install", "-q", "duckdb==PIN_duckdb", "lightgbm==PIN_lightgbm", "mlflow==PIN_mlflow", "torch_geometric==PIN_torch_geometric", "pytest"], check=True)\ncheck = "import torch; from torch_geometric.nn import GINEConv; print(torch.__version__, torch.cuda.is_available()); torch.zeros(1).cuda()"\nif subprocess.run([sys.executable, "-c", check]).returncode:\n    # Very new PyTorch versions can break PyTorch Geometric. Use the version that Pecunor was tested with.\n    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "torch==PIN_torch"], check=True)\n    subprocess.run([sys.executable, "-c", check], check=True)'),
     ("code", HELPERS),
     ("code", 'sh(sys.executable, "-m", "pytest", "tests/test_leakage.py", "tests/test_end_to_end.py")'),
     ("md", "## Model 5\nThe state is saved after each epoch. If the session ends, attach this notebook's output as input and run again."),
     ("code", 'try:\n    stage("gnn")\nfinally:\n    save_state("full", ["hi_small", "li_small"])'),
     ("md", "## Final test\nThis opens the test set **once** and writes the time to `test_log.json`. Do not change any setting after this cell."),
     ("code", 'if not (WORK / "hi_small/outputs/results.json").exists():\n    stage("test")\nif not (WORK / "hi_small/outputs/robustness.json").exists():\n    stage("robustness", "hi_small", "--target", "configs/li_small.yaml")\nstage("export")\nsave_state("full", ["hi_small", "li_small"])'),
-    ("md", "## Results in one ZIP\nDownload `muletrace_results.zip` from the Output panel."),
+    ("md", "## Results in one ZIP\nDownload `pecunor_results.zip` from the Output panel."),
     ("code", RESULTS),
 ]  # fmt: skip
 

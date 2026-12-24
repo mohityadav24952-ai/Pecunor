@@ -1,5 +1,5 @@
 [project]
-name = "muletrace"
+name = "pecunor"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 
@@ -16,7 +16,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "NPY"]
 
 [tool.mypy]
 python_version = "3.12"
-files = ["muletrace", "server"]
+files = ["pecunor", "server"]
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = true

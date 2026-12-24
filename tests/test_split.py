@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from muletrace.config import Config
-from muletrace.data import choose_split, load_data
-from muletrace.features import ALL_FEATURES
+from pecunor.config import Config
+from pecunor.data import choose_split, load_data
+from pecunor.features import ALL_FEATURES
 
 
 def test_split_is_closest_to_60_20_20() -> None:

@@ -8,20 +8,20 @@ from typing import Any
 import lightgbm as lgb
 import numpy as np
 
-from muletrace.data import CURRENCIES, PAYMENT_FORMATS, account_names
-from muletrace.experiment import LGBM_MODELS, Experiment, calibrate, read_json, write_json
-from muletrace.metrics import daily_alerts
-from muletrace.reasons import explain
+from pecunor.data import CURRENCIES, PAYMENT_FORMATS, account_names
+from pecunor.experiment import LGBM_MODELS, Experiment, calibrate, read_json, write_json
+from pecunor.metrics import daily_alerts
+from pecunor.reasons import explain
 
 LINK_MINUTES = 72 * 60
 MAX_CASE_SIZE = 40
 MAX_CONTEXT = 10
 NOTICES = {
-    "sample": "Fake data made by the MuleTrace generator. No real people, accounts or banks.",
+    "sample": "Fake data made by the Pecunor generator. No real people, accounts or banks.",
     "ibm": (
         "Synthetic data. Contains rows from 'IBM Transactions for Anti Money Laundering (AML)' by Erik Altman (IBM), "
         "https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml , selected and "
-        "changed by MuleTrace. This file is shared under the Community Data License Agreement - Sharing - 1.0, "
+        "changed by Pecunor. This file is shared under the Community Data License Agreement - Sharing - 1.0, "
         "https://cdla.dev/sharing-1-0/"
     ),
 }
@@ -123,7 +123,7 @@ def build_cases(exp: Experiment, limit: int = 60) -> tuple[list[dict[str, Any]],
         senders, receivers = set(d.src[members].tolist()), set(d.dst[members].tolist())
         cases.append(
             {
-                "id": f"MT-{number:04d}",
+                "id": f"PC-{number:04d}",
                 "risk": top["risk"],
                 "flagged_count": len(flagged_tx),
                 "total_usd": round(sum(t["amount_usd"] for t in flagged_tx), 2),

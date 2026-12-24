@@ -8,9 +8,9 @@ from itertools import combinations
 import duckdb
 import numpy as np
 
-from muletrace.config import Config
-from muletrace.pipeline import clean_table
-from muletrace.reasons import CURRENCIES, PAYMENT_FORMATS
+from pecunor.config import Config
+from pecunor.pipeline import clean_table
+from pecunor.reasons import CURRENCIES, PAYMENT_FORMATS
 
 
 @dataclass

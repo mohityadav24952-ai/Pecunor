@@ -11,7 +11,7 @@ from typing import Any
 
 import duckdb
 
-from muletrace.config import Config
+from pecunor.config import Config
 
 RAW_COLUMNS = [
     "ts_raw", "from_bank", "from_account", "to_bank", "to_account", "amount_received", "recv_currency",

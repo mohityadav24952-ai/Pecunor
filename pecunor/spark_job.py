@@ -7,14 +7,14 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-from muletrace.config import Config
-from muletrace.pipeline import RAW_COLUMNS, write_patterns, write_report
+from pecunor.config import Config
+from pecunor.pipeline import RAW_COLUMNS, write_patterns, write_report
 
 
 def get_spark(memory: str = "8g") -> SparkSession:
     return (
         SparkSession.builder.master("local[*]")
-        .appName("muletrace")
+        .appName("pecunor")
         .config("spark.driver.memory", memory)
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.ansi.enabled", "false")

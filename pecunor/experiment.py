@@ -12,12 +12,12 @@ import lightgbm as lgb
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from muletrace import tabular
-from muletrace.config import Config
-from muletrace.data import Split, TxData, load_data
-from muletrace.features import ALL_FEATURES, GRAPH_GROUPS, GROUPS, TABULAR, build_features, column_index, columns_of
-from muletrace.history import Ledger, build_ledger
-from muletrace.metrics import best_f1_threshold, pr_auc, threshold_scores
+from pecunor import tabular
+from pecunor.config import Config
+from pecunor.data import Split, TxData, load_data
+from pecunor.features import ALL_FEATURES, GRAPH_GROUPS, GROUPS, TABULAR, build_features, column_index, columns_of
+from pecunor.history import Ledger, build_ledger
+from pecunor.metrics import best_f1_threshold, pr_auc, threshold_scores
 
 LGBM_MODELS = {"lgbm_tabular": TABULAR, "lgbm_graph": ALL_FEATURES}
 ABLATIONS = {f"without_{g}": columns_of([k for k in GROUPS if k != g]) for g in ["history", *GRAPH_GROUPS]}
@@ -97,7 +97,7 @@ class Experiment:
         if model == "logistic":
             return np.asarray(tabular.load_logistic(path).predict_proba(self.part(rows, TABULAR)[0])[:, 1])
         if model == "gnn":
-            from muletrace import gnn
+            from pecunor import gnn
 
             builder = self.batch_builder()
             return gnn.predict_gnn(gnn.load_gnn(path, builder), builder, rows, self.cfg.gnn_batch_size)
@@ -105,14 +105,14 @@ class Experiment:
         return tabular.predict_lgbm(lgb.Booster(model_file=str(path)), self.part(rows, names)[0], names)
 
     def batch_builder(self) -> Any:
-        from muletrace import gnn
+        from pecunor import gnn
 
         return gnn.BatchBuilder(self.data, self.x, self.ledger, self.train, self.cfg.gnn_fanout)
 
 
 def check_time() -> None:
-    """Stop cleanly before the notebook's time limit. MULETRACE_DEADLINE is a Unix time, set by the notebook."""
-    if time.time() > float(os.environ.get("MULETRACE_DEADLINE", "inf")):
+    """Stop cleanly before the notebook's time limit. PECUNOR_DEADLINE is a Unix time, set by the notebook."""
+    if time.time() > float(os.environ.get("PECUNOR_DEADLINE", "inf")):
         print("Time limit reached. Everything finished so far is saved. Run again to continue.", flush=True)
         raise SystemExit(TIME_IS_UP)
 
@@ -199,7 +199,7 @@ def train_tabular(exp: Experiment) -> None:
 
 def train_gnn(exp: Experiment) -> None:
     """Tune and train model 5."""
-    from muletrace import gnn
+    from pecunor import gnn
 
     cfg = exp.cfg
     if all(exp.score_path("gnn", s, "val").exists() for s in cfg.seeds):

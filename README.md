@@ -1,6 +1,6 @@
-# MuleTrace: Graph-Based Money Laundering Detection
+# Pecunor: Graph-Based Money Laundering Detection
 
-MuleTrace scores bank transactions, groups suspicious ones into cases, shows the money trail and explains why each payment
+Pecunor scores bank transactions, groups suspicious ones into cases, shows the money trail and explains why each payment
 was flagged. A human investigator makes the decision.
 
 > **All data is synthetic.** This is a student portfolio project. It uses no real bank data, has no real users and does
@@ -61,7 +61,7 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 
 | Folder | Content |
 |---|---|
-| `muletrace/` | Pipeline, features, models, evaluation, cases |
+| `pecunor/` | Pipeline, features, models, evaluation, cases |
 | `sql/` | Analysis with CTEs and window functions |
 | `server/` | API. Small on purpose: no PyTorch, no Spark |
 | `web/` | Dashboard |
@@ -78,7 +78,7 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
   [Community Data License Agreement, Sharing, 1.0](https://cdla.dev/sharing-1-0/). Paper:
   [Altman et al., 2023](https://arxiv.org/abs/2306.16424).
 - GNN ideas: [Egressy et al., 2024](https://arxiv.org/abs/2306.11586).
-- Other projects also use the name MuleTrace, and one is close in topic:
-  [pinheiro-dataworks/muletrace](https://github.com/pinheiro-dataworks/muletrace). This project is separate from it.
+- A separate project with a close topic and the same dataset:
+  [pinheiro-dataworks/muletrace](https://github.com/pinheiro-dataworks/muletrace). No code is shared.
 
 Code licence: [MIT](LICENSE). Built with the help of an AI coding assistant.

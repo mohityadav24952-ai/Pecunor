@@ -7,8 +7,8 @@ The other groups are "graph": they need to know who paid whom, or how money move
 import numpy as np
 from numba import get_num_threads, njit, prange
 
-from muletrace.data import TxData
-from muletrace.history import Ledger, build_ledger, past_end
+from pecunor.data import TxData
+from pecunor.history import Ledger, build_ledger, past_end
 
 HOUR = 60
 DAY = 24 * HOUR

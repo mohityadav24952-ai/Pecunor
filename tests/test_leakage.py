@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 from conftest import random_data
 
-from muletrace.features import build_features
-from muletrace.history import build_ledger
-from muletrace.sampler import PastSampler
+from pecunor.features import build_features
+from pecunor.history import build_ledger
+from pecunor.sampler import PastSampler
 
 CUT = 3 * 1440
 

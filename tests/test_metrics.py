@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 from sklearn.metrics import average_precision_score, f1_score
 
-from muletrace.cases import group_alerts
-from muletrace.evaluate import SortedScore
-from muletrace.metrics import best_f1_threshold, calibration, cluster_weights, daily_alerts, pr_auc, threshold_scores
+from pecunor.cases import group_alerts
+from pecunor.evaluate import SortedScore
+from pecunor.metrics import best_f1_threshold, calibration, cluster_weights, daily_alerts, pr_auc, threshold_scores
 
 
 @pytest.fixture

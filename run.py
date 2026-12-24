@@ -36,7 +36,7 @@ def sample() -> None:
     """Fresh run on fake data: data, five models, test, export."""
     for folder in (ROOT / "data/sample", ROOT / "outputs/sample"):
         shutil.rmtree(folder, ignore_errors=True)
-    run(PYTHON, "-m", "muletrace.cli", "all", "--config", "configs/sample.yaml")
+    run(PYTHON, "-m", "pecunor.cli", "all", "--config", "configs/sample.yaml")
 
 
 def test() -> None:
@@ -71,15 +71,15 @@ def publish(folder: str) -> None:
         shutil.copyfile(source / name, ROOT / "server/data" / name)
     for name in ("cases.json", "results.json"):
         shutil.copyfile(source / name, ROOT / "web/public/demo" / name)
-    print("Copied to server/data and web/public/demo. Delete muletrace.db to load the new cases locally.")
+    print("Copied to server/data and web/public/demo. Delete pecunor.db to load the new cases locally.")
 
 
 def kaggle() -> None:
     """Pack the code for upload to Kaggle."""
-    target = ROOT / "build" / "muletrace_code.zip"
+    target = ROOT / "build" / "pecunor_code.zip"
     target.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
-        for folder in ("muletrace", "configs", "sql", "tests"):
+        for folder in ("pecunor", "configs", "sql", "tests"):
             for path in sorted((ROOT / folder).rglob("*")):
                 if path.suffix in {".py", ".yaml", ".sql"}:
                     z.write(path, path.relative_to(ROOT))

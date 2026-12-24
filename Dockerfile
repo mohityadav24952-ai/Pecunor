@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm 
 WORKDIR /app
 COPY requirements/server.txt .
 RUN pip install --no-cache-dir -r server.txt
-COPY muletrace/__init__.py muletrace/reasons.py muletrace/
+COPY pecunor/__init__.py pecunor/reasons.py pecunor/
 COPY server server
 RUN useradd --no-create-home app && chown app /app
 USER app

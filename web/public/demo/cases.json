@@ -1,9 +1,9 @@
 {
-  "notice": "Fake data made by the MuleTrace generator. No real people, accounts or banks.",
+  "notice": "Fake data made by the Pecunor generator. No real people, accounts or banks.",
   "data_kind": "sample",
   "cases": [
     {
-      "id": "MT-0001",
+      "id": "PC-0001",
       "risk": 0.94315,
       "flagged_count": 6,
       "total_usd": 29930.88,
@@ -307,7 +307,7 @@
       ]
     },
     {
-      "id": "MT-0002",
+      "id": "PC-0002",
       "risk": 0.94315,
       "flagged_count": 5,
       "total_usd": 20459.85,
@@ -570,7 +570,7 @@
       ]
     },
     {
-      "id": "MT-0003",
+      "id": "PC-0003",
       "risk": 0.94315,
       "flagged_count": 3,
       "total_usd": 13000.76,
@@ -735,7 +735,7 @@
       ]
     },
     {
-      "id": "MT-0004",
+      "id": "PC-0004",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 7224.7,
@@ -847,7 +847,7 @@
       ]
     },
     {
-      "id": "MT-0005",
+      "id": "PC-0005",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 38359.26,
@@ -991,7 +991,7 @@
       ]
     },
     {
-      "id": "MT-0006",
+      "id": "PC-0006",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 34351.92,
@@ -1135,7 +1135,7 @@
       ]
     },
     {
-      "id": "MT-0007",
+      "id": "PC-0007",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 17003.64,
@@ -1247,7 +1247,7 @@
       ]
     },
     {
-      "id": "MT-0008",
+      "id": "PC-0008",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 11776.32,
@@ -1359,7 +1359,7 @@
       ]
     },
     {
-      "id": "MT-0009",
+      "id": "PC-0009",
       "risk": 0.94315,
       "flagged_count": 2,
       "total_usd": 5803.09,
@@ -1471,7 +1471,7 @@
       ]
     },
     {
-      "id": "MT-0010",
+      "id": "PC-0010",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 2647.19,
@@ -1546,7 +1546,7 @@
       ]
     },
     {
-      "id": "MT-0011",
+      "id": "PC-0011",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 6479.51,
@@ -1621,7 +1621,7 @@
       ]
     },
     {
-      "id": "MT-0012",
+      "id": "PC-0012",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 13437.24,
@@ -1696,7 +1696,7 @@
       ]
     },
     {
-      "id": "MT-0013",
+      "id": "PC-0013",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 13699.38,
@@ -1771,7 +1771,7 @@
       ]
     },
     {
-      "id": "MT-0014",
+      "id": "PC-0014",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 3188.27,
@@ -1862,7 +1862,7 @@
       ]
     },
     {
-      "id": "MT-0015",
+      "id": "PC-0015",
       "risk": 0.94315,
       "flagged_count": 1,
       "total_usd": 11059.3,
@@ -1937,7 +1937,7 @@
       ]
     },
     {
-      "id": "MT-0016",
+      "id": "PC-0016",
       "risk": 0.94084,
       "flagged_count": 4,
       "total_usd": 20478.81,
@@ -2135,7 +2135,7 @@
       ]
     },
     {
-      "id": "MT-0017",
+      "id": "PC-0017",
       "risk": 0.938524,
       "flagged_count": 2,
       "total_usd": 6207.57,
@@ -2263,7 +2263,7 @@
       ]
     },
     {
-      "id": "MT-0018",
+      "id": "PC-0018",
       "risk": 0.938257,
       "flagged_count": 1,
       "total_usd": 7747.96,
@@ -2338,7 +2338,7 @@
       ]
     },
     {
-      "id": "MT-0019",
+      "id": "PC-0019",
       "risk": 0.915071,
       "flagged_count": 1,
       "total_usd": 3686.9,

@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from muletrace.features import ALL_FEATURES
+from pecunor.features import ALL_FEATURES
 from server.app import create_app
 from server.security import hash_password
 from server.settings import Settings, database_url
@@ -25,7 +25,7 @@ def fake_case(number: int) -> dict:
         "currency": "Euro", "payment_format": "ACH", "flagged": True, "risk": 0.5, "reasons": [],
     }  # fmt: skip
     return {
-        "id": f"MT-{number:04d}", "risk": 0.5 - number / 100, "flagged_count": 1, "total_usd": 100.0,
+        "id": f"PC-{number:04d}", "risk": 0.5 - number / 100, "flagged_count": 1, "total_usd": 100.0,
         "first_time": "2022-09-09T10:00:00Z", "last_time": "2022-09-09T10:00:00Z", "reasons": [],
         "accounts": [{"id": "1_A", "role": "source"}, {"id": "2_B", "role": "destination"}],
         "transactions": [transaction],
@@ -74,8 +74,8 @@ def headers(client: TestClient) -> dict[str, str]:
 
 def test_reading_needs_no_login(client: TestClient) -> None:
     body = client.get("/api/cases?limit=2").json()
-    assert body["total"] == 3 and [c["id"] for c in body["cases"]] == ["MT-0001", "MT-0002"]
-    details = client.get("/api/cases/MT-0001").json()
+    assert body["total"] == 3 and [c["id"] for c in body["cases"]] == ["PC-0001", "PC-0002"]
+    details = client.get("/api/cases/PC-0001").json()
     trail = body["cases"][0]["trail"]
     assert trail == [[t["source"], t["target"], t["flagged"]] for t in details["transactions"]]
     assert details["transactions"][0]["amount_usd"] == 100.0
@@ -89,14 +89,14 @@ def test_bad_queries_are_rejected(client: TestClient, url: str) -> None:
 
 def test_writing_needs_login(client: TestClient) -> None:
     for path, body in [("actions", {"action": "open"}), ("notes", {"text": "x"})]:
-        assert client.post(f"/api/cases/MT-0001/{path}", json=body).status_code == 401
+        assert client.post(f"/api/cases/PC-0001/{path}", json=body).status_code == 401
         bad = {"Authorization": "Bearer nonsense"}
-        assert client.post(f"/api/cases/MT-0001/{path}", json=body, headers=bad).status_code == 401
-    assert client.get("/api/cases/MT-0001").json()["status"] == "new"
+        assert client.post(f"/api/cases/PC-0001/{path}", json=body, headers=bad).status_code == 401
+    assert client.get("/api/cases/PC-0001").json()["status"] == "new"
 
 
 def test_actions_notes_and_audit_log(client: TestClient, headers: dict[str, str]) -> None:
-    url = "/api/cases/MT-0001"
+    url = "/api/cases/PC-0001"
     assert client.post(f"{url}/actions", json={"action": "escalate"}, headers=headers).status_code == 409
     assert client.post(f"{url}/actions", json={"action": "open"}, headers=headers).json()["status"] == "open"
     reply = client.post(f"{url}/notes", json={"text": " <b>check</b> "}, headers=headers)
@@ -108,7 +108,7 @@ def test_actions_notes_and_audit_log(client: TestClient, headers: dict[str, str]
 
 
 def test_invalid_bodies_are_rejected(client: TestClient, headers: dict[str, str]) -> None:
-    url = "/api/cases/MT-0001"
+    url = "/api/cases/PC-0001"
     assert client.post(f"{url}/actions", json={"action": "delete"}, headers=headers).status_code == 422
     assert client.post(f"{url}/notes", json={"text": "   "}, headers=headers).status_code == 422
     assert client.post(f"{url}/notes", json={"text": "x" * 2001}, headers=headers).status_code == 422
@@ -158,9 +158,9 @@ def test_score_validates_features(client: TestClient) -> None:
 
 
 def test_work_survives_a_restart(settings: Settings, client: TestClient, headers: dict[str, str]) -> None:
-    client.post("/api/cases/MT-0002/actions", json={"action": "open"}, headers=headers)
+    client.post("/api/cases/PC-0002/actions", json={"action": "open"}, headers=headers)
     with TestClient(create_app(settings)) as c:
-        assert c.get("/api/cases/MT-0002").json()["status"] == "open"
+        assert c.get("/api/cases/PC-0002").json()["status"] == "open"
 
 
 def test_neon_address_gets_the_driver() -> None:

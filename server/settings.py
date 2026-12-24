@@ -18,7 +18,7 @@ def read_env_file(path: Path) -> None:
 def database_url(value: str) -> str:
     """Neon gives postgresql:// links. SQLAlchemy needs the driver name as well."""
     if not value:
-        return f"sqlite:///{(ROOT / 'muletrace.db').as_posix()}"
+        return f"sqlite:///{(ROOT / 'pecunor.db').as_posix()}"
     for prefix in ("postgres://", "postgresql://"):
         if value.startswith(prefix):
             return "postgresql+psycopg://" + value.removeprefix(prefix)

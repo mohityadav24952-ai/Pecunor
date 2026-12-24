@@ -15,7 +15,7 @@ jobs:
         part:
           - { name: checks, run: "ruff check . && ruff format --check . && mypy" }
           - { name: tests, run: "pytest -m 'not slow and not spark'" }
-          - { name: end-to-end, run: "pytest -m slow && python -m muletrace.cli all --config configs/sample.yaml" }
+          - { name: end-to-end, run: "pytest -m slow && python -m pecunor.cli all --config configs/sample.yaml" }
           - { name: spark, run: "pytest -m spark -rs && python scripts/rehearse_notebooks.py" }
     name: python (${{ matrix.part.name }})
     steps:
@@ -62,10 +62,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t muletrace-api .
+      - run: docker build -t pecunor-api .
       - name: Start with 512 MB, like the free server, and check it
         run: |
-          docker run -d --name api --memory 512m -p 8000:8000 muletrace-api
+          docker run -d --name api --memory 512m -p 8000:8000 pecunor-api
           for i in $(seq 1 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
           curl -sf "localhost:8000/api/cases?limit=1"
           docker stats --no-stream api

@@ -35,3 +35,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 29 | Red means flagged money. Hanken Grotesk is the only font, and it is served from our own site | One strong colour with one meaning is easy to read. No request goes to a font server |
 | 30 | "Same journey" highlights only payments that can follow each other in time | Money cannot leave an account before it arrives. This is a possible path, not proof |
 | 31 | Dark stage at the top of each page, light page below | The money trail stands out on dark. Tables and forms are easier to read on light |
+| 32 | Renamed from MuleTrace to Pecunor on 2026-12-24. Case ids changed from `MT-` to `PC-` | Another project named MuleTrace uses the same dataset. The new name comes from "pecunia", Latin for money |

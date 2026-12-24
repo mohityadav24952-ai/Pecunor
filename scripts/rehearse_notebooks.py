@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from muletrace.generator import generate  # noqa: E402
+from pecunor.generator import generate  # noqa: E402
 
 SMALL = """
 for _key in ("hi_small", "li_small"):
@@ -71,21 +71,21 @@ def main() -> None:
     subprocess.run([sys.executable, "run.py", "kaggle"], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory() as folder:
         kaggle = Path(folder) / "kaggle"
-        data, code = kaggle / "input/aml", kaggle / "input/muletrace-code"
+        data, code = kaggle / "input/aml", kaggle / "input/pecunor-code"
         for path in (data, code, kaggle / "working"):
             path.mkdir(parents=True)
         for prefix, seed in (("HI-Small", 7), ("LI-Small", 8)):
             generate(data / f"{prefix}_Trans.csv", data / f"{prefix}_Patterns.txt", n_normal=12_000, seed=seed)
-        shutil.copy(ROOT / "build/muletrace_code.zip", code)
+        shutil.copy(ROOT / "build/pecunor_code.zip", code)
 
         run_notebook("01_data_and_tabular.ipynb", kaggle)
         move_output(kaggle, "notebook-1")
         out = run_notebook("02_gnn_and_final_test.ipynb", kaggle, hours="0")  # a session that ran out of time
         assert "NOT FINISHED" in out, "the time limit did not stop the run"
-        assert not (kaggle / "working/muletrace_results.zip").exists()
+        assert not (kaggle / "working/pecunor_results.zip").exists()
         move_output(kaggle, "notebook-2")
         out = run_notebook("02_gnn_and_final_test.ipynb", kaggle)
-        names = zipfile.ZipFile(kaggle / "working/muletrace_results.zip").namelist()
+        names = zipfile.ZipFile(kaggle / "working/pecunor_results.zip").namelist()
         for needed in ("results.json", "robustness.json", "test_log.json", "export/cases.json", "export/model.txt"):
             assert needed in names, f"{needed} is missing in the results ZIP: {names}"
         print("Rehearsal passed. Files in the results ZIP:", len(names))

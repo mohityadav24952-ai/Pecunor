@@ -9,7 +9,7 @@ from typing import NamedTuple
 import numpy as np
 from numba import njit
 
-from muletrace.data import TxData
+from pecunor.data import TxData
 
 
 class Ledger(NamedTuple):

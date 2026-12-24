@@ -6,10 +6,10 @@ import numpy as np
 import pytest
 from conftest import make_data
 
-from muletrace.features import ALL_FEATURES, GROUPS, build_features
-from muletrace.history import build_ledger
-from muletrace.reasons import TEXT, explain
-from muletrace.sampler import PastSampler
+from pecunor.features import ALL_FEATURES, GROUPS, build_features
+from pecunor.history import build_ledger
+from pecunor.reasons import TEXT, explain
+from pecunor.sampler import PastSampler
 
 
 def last_row(rows: list[tuple[int, int, int, float]]) -> dict[str, float]:

@@ -6,12 +6,12 @@ import numpy as np
 import pytest
 from conftest import small_config
 
-from muletrace.cases import export
-from muletrace.config import Config
-from muletrace.evaluate import robustness, run_final_test
-from muletrace.experiment import ABLATIONS, MAIN_MODELS, Experiment, train_gnn, train_tabular
-from muletrace.generator import generate
-from muletrace.pipeline import run_duckdb
+from pecunor.cases import export
+from pecunor.config import Config
+from pecunor.evaluate import robustness, run_final_test
+from pecunor.experiment import ABLATIONS, MAIN_MODELS, Experiment, train_gnn, train_tabular
+from pecunor.generator import generate
+from pecunor.pipeline import run_duckdb
 
 pytestmark = pytest.mark.slow
 

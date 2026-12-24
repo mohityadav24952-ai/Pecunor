@@ -42,5 +42,5 @@ Community Data License Agreement, Sharing, 1.0: https://cdla.dev/sharing-1-0/
   Sharing 1.0. The code writes the credit, the change notice and the licence link into the file itself.
 
 ## Fake sample data
-`muletrace/generator.py` makes a small file with the same columns. It is written from scratch, holds no IBM rows, and
+`pecunor/generator.py` makes a small file with the same columns. It is written from scratch, holds no IBM rows, and
 makes laundering easy to find. It is for tests only.

@@ -13,9 +13,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from muletrace.data import CURRENCIES, PAYMENT_FORMATS
-from muletrace.features import ALL_FEATURES, CATEGORICAL, column_index
-from muletrace.metrics import pr_auc
+from pecunor.data import CURRENCIES, PAYMENT_FORMATS
+from pecunor.features import ALL_FEATURES, CATEGORICAL, column_index
+from pecunor.metrics import pr_auc
 
 # Rules an analyst could write. The limit of each rule is a quantile of training data; labels are not used.
 RULE_QUANTILES = {

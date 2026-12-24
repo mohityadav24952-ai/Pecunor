@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy as np
 from numba import get_num_threads, njit, prange
 
-from muletrace.history import Ledger, past_end
+from pecunor.history import Ledger, past_end
 
 
 @dataclass

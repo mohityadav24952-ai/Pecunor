@@ -1,7 +1,7 @@
 import type { CaseDetails, CaseSummary, Results } from "./types";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
-const TOKEN_KEY = "muletrace-token";
+const TOKEN_KEY = "pecunor-token";
 
 /** `live` data comes from the server. `demo` data was saved with the dashboard and cannot be changed. */
 export type Loaded<T> = { data: T; origin: "live" | "demo" };

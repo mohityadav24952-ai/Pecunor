@@ -17,11 +17,11 @@ import torch
 from torch import Tensor, nn
 from torch_geometric.nn import GINEConv
 
-from muletrace.data import CURRENCIES, PAYMENT_FORMATS, TxData
-from muletrace.features import CATEGORICAL, TABULAR, column_index
-from muletrace.history import Ledger
-from muletrace.metrics import pr_auc
-from muletrace.sampler import PastSampler, SubgraphBatch
+from pecunor.data import CURRENCIES, PAYMENT_FORMATS, TxData
+from pecunor.features import CATEGORICAL, TABULAR, column_index
+from pecunor.history import Ledger
+from pecunor.metrics import pr_auc
+from pecunor.sampler import PastSampler, SubgraphBatch
 
 NUMBERS = [n for n in TABULAR if n not in CATEGORICAL]
 SPARSE_NAMES = [n for n in NUMBERS if "count" in n or "minutes" in n or "ratio" in n]

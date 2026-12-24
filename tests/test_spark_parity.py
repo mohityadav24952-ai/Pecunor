@@ -8,9 +8,9 @@ import duckdb
 import pytest
 from conftest import small_config
 
-from muletrace.config import Config
-from muletrace.generator import generate
-from muletrace.pipeline import clean_table, run_duckdb
+from pecunor.config import Config
+from pecunor.generator import generate
+from pecunor.pipeline import clean_table, run_duckdb
 
 pytestmark = pytest.mark.spark
 
@@ -26,7 +26,7 @@ def write_hard_sample(cfg: Config) -> None:
 
 @pytest.mark.skipif(not (shutil.which("java") or os.environ.get("JAVA_HOME")), reason="Java is not installed")
 def test_spark_and_duckdb_agree(tmp_path: Path) -> None:
-    from muletrace.spark_job import run_spark
+    from pecunor.spark_job import run_spark
 
     first = small_config(tmp_path, work_dir=tmp_path / "duck", output_dir=tmp_path / "duck_out")
     second = small_config(tmp_path, work_dir=tmp_path / "spark", output_dir=tmp_path / "spark_out")

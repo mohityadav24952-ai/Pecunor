@@ -6,10 +6,10 @@ from pathlib import Path
 import duckdb
 import matplotlib.pyplot as plt
 
-from muletrace.config import Config
-from muletrace.data import split_from_clean
-from muletrace.pipeline import clean_table
-from muletrace.plots import save
+from pecunor.config import Config
+from pecunor.data import split_from_clean
+from pecunor.pipeline import clean_table
+from pecunor.plots import save
 
 SQL_DIR = Path(__file__).resolve().parent.parent / "sql"
 

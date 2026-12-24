@@ -36,8 +36,8 @@ os.environ |= {
 from conftest import small_config  # noqa: E402
 from test_spark_parity import write_hard_sample  # noqa: E402
 
-from muletrace.pipeline import clean_table, run_duckdb  # noqa: E402
-from muletrace.spark_job import check_rows, clean_rows, get_spark  # noqa: E402
+from pecunor.pipeline import clean_table, run_duckdb  # noqa: E402
+from pecunor.spark_job import check_rows, clean_rows, get_spark  # noqa: E402
 
 cfg = small_config(Path(tempfile.mkdtemp()))
 write_hard_sample(cfg)

@@ -1,7 +1,7 @@
 # Free web service on Render. Secrets are typed in the Render dashboard, never here.
 services:
   - type: web
-    name: muletrace-api
+    name: pecunor-api
     runtime: docker
     plan: free
     healthCheckPath: /api/health

@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from muletrace.config import Config, load_config
-from muletrace.data import TxData
-from muletrace.generator import generate
-from muletrace.pipeline import run_duckdb
+from pecunor.config import Config, load_config
+from pecunor.data import TxData
+from pecunor.generator import generate
+from pecunor.pipeline import run_duckdb
 
 ROOT = Path(__file__).resolve().parent.parent
 

@@ -27,7 +27,7 @@ The free server sleeps after 15 minutes without visitors. The next visit takes a
 3. Deploy. Then put the final address into `ALLOWED_ORIGINS` on Render.
 
 ## 4. Check
-- The Alerts page loads. After the server wakes up, the "saved demo cases" message disappears.
+- The Cases page loads. After the server wakes up, the "saved demo cases" message disappears.
 - Log in, open a case, add a note, and find both changes in the audit log.
 - A wrong password is refused, and the sixth try within one minute shows a limit message.
 

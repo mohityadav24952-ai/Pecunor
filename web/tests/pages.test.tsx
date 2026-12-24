@@ -8,7 +8,7 @@ const payment = {
   payment_format: "ACH", flagged: true, risk: 0.8, reasons: [{ feature: "x", text: "Sender paid 6 different accounts", impact: 1 }],
 };
 const demoCase = {
-  id: "MT-0001", risk: 0.8, flagged_count: 1, total_usd: 900, first_time: payment.time, last_time: payment.time,
+  id: "PC-0001", risk: 0.8, flagged_count: 1, total_usd: 900, first_time: payment.time, last_time: payment.time,
   reasons: payment.reasons, accounts: [{ id: "1_A", role: "source" }, { id: "2_B", role: "destination" }],
   transactions: [payment, { ...payment, tx_id: "t0", flagged: false, risk: null, reasons: [], amount_usd: 850 }],
 };
@@ -23,7 +23,7 @@ const results = {
   bootstrap: { values: {}, pattern_transactions: {} }, tail_probe: { rows: 0 },
 } as unknown as Results;
 
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("id=MT-0001"), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams("id=PC-0001"), usePathname: () => "/" }));
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 let server: (url: string, init?: RequestInit) => Response;
@@ -48,7 +48,7 @@ it("shows demo cases when the server is down", async () => {
   server = sleeping;
   const { default: Page } = await import("@/app/page");
   render(<Page />);
-  expect(await screen.findByRole("link", { name: "MT-0001" })).toBeTruthy();
+  expect(await screen.findByRole("link", { name: "PC-0001" })).toBeTruthy();
   expect(screen.getByText(/saved demo cases/)).toBeTruthy();
 });
 

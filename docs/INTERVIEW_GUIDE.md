@@ -3,7 +3,7 @@
 Read this until you can explain each part without looking. Small examples are used everywhere.
 
 ## 1. The project in 30 seconds
-> "MuleTrace finds money laundering in synthetic bank transactions. I compared rules, Logistic Regression, LightGBM and
+> "Pecunor finds money laundering in synthetic bank transactions. I compared rules, Logistic Regression, LightGBM and
 > a graph neural network. My question was how much graph information helps over a strong tabular model, and for which
 > laundering patterns. I was strict about leakage: a feature may only use earlier transactions, and tests check this. The
 > best alerts are grouped into cases with a money trail, and a human decides."
@@ -164,5 +164,5 @@ tuning. Both start from the same tabular inputs, so the comparison is fair.
 
 ## 11. Be honest about help
 If asked, say that you used an AI assistant to build this. Then show that you understand it: open
-`muletrace/history.py`, explain `past_end`, and run `tests/test_leakage.py` live. Before the interview, change one feature
+`pecunor/history.py`, explain `past_end`, and run `tests/test_leakage.py` live. Before the interview, change one feature
 yourself and see which test reacts.
