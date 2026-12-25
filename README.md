@@ -69,7 +69,7 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 | `tests/` | Tests, including leakage tests |
 
 ## Documents
-[Blueprint](BLUEPRINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Research](docs/RESEARCH.md) ·
+[Handover](HANDOVER.md) · [Blueprint](BLUEPRINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Research](docs/RESEARCH.md) ·
 [Decisions](docs/DECISIONS.md) · [Data card](docs/DATA_CARD.md) · [Model card](docs/MODEL_CARD.md) ·
 [Kaggle steps](docs/KAGGLE.md) · [Deployment](docs/DEPLOYMENT.md) · [Interview guide](docs/INTERVIEW_GUIDE.md)
 
