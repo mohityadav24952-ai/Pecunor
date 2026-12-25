@@ -1,4 +1,4 @@
-"""Acceptance test A3: Spark and DuckDB must produce the same rows. Needs Java, so it runs in CI and on Kaggle."""
+"""Acceptance test A3: Spark and DuckDB must produce the same rows. Runs in CI and on Kaggle (Java, Linux)."""
 
 import os
 import shutil
@@ -24,6 +24,7 @@ def write_hard_sample(cfg: Config) -> None:
         f.write("2022/09/02 10:01,1,A,2,B,123456789012.12,Yen,5,Euro,Wire,1\n")
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Spark cannot write files on Windows. Use check_spark_windows.py")
 @pytest.mark.skipif(not (shutil.which("java") or os.environ.get("JAVA_HOME")), reason="Java is not installed")
 def test_spark_and_duckdb_agree(tmp_path: Path) -> None:
     from pecunor.spark_job import run_spark

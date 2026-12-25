@@ -85,7 +85,7 @@ These come from the owner's original brief.
 | Kaggle notebooks | Rehearsed from start to end on fake data, on CPU. Never run on Kaggle or on a GPU |
 | README, research, decisions, cards, Kaggle, deployment and interview guides | Done. Results tables wait for Kaggle |
 
-**Last checks:** 55 Python tests passed and 1 was skipped on the laptop (it needs Java, and it passes in CI). 11 web
+**Last checks:** 55 Python tests passed and 1 was skipped on the laptop (it is always skipped on Windows, and it passes in CI). 11 web
 tests passed.
 
 ### Acceptance tests
@@ -370,7 +370,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 32 decisions with reasons |
+| `docs/DECISIONS.md` | 33 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

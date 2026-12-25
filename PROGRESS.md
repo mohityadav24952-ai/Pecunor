@@ -21,7 +21,7 @@ Release 2 is not started, because two Release 1 acceptance tests are still open.
 | Test | State |
 |---|---|
 | A1, A2, A4 to A12 | Passed on the laptop |
-| A3 Spark equals DuckDB | Passed in GitHub Actions on 2026-12-24 (needs Java, so it is skipped on the laptop) |
+| A3 Spark equals DuckDB | Passed in GitHub Actions on 2026-12-24 (it is always skipped on Windows, see decision 33) |
 | A13 GitHub Actions | Passed on 2026-12-24, run 51578341762 |
 | A14 HI-Small run | Open. Needs Kaggle |
 | A15 LI-Small run | Open. Needs Kaggle |
