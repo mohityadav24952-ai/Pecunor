@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from pecunor.reasons import explain
+from pecunor.reasons import clearer, explain
 from server.database import AuditEntry, Case, Note, connect, load_cases
 from server.security import RateLimiter, check_password, create_token, read_token
 from server.settings import Settings, load_settings
@@ -80,11 +80,17 @@ class Scorer:
         return {"risk": risk, "model": self.info["model"], "reasons": explain(names, values, impact)}
 
 
+def readable(reasons: list[dict]) -> list[dict]:
+    """The database was filled before the wording was improved, so old sentences are changed on the way out."""
+    return [r | {"text": clearer(r["text"])} for r in reasons]
+
+
 def summary(case: Case) -> dict[str, Any]:
-    keys = ("id", "status", "risk", "flagged_count", "total_usd", "first_time", "last_time", "reasons")
+    keys = ("id", "status", "risk", "flagged_count", "total_usd", "first_time", "last_time")
     # The list page draws a small picture of each case from `trail`.
     trail = [(t.source, t.target, t.flagged) for t in case.transactions]
-    return {k: getattr(case, k) for k in keys} | {"account_count": len(case.accounts), "trail": trail}
+    extra = {"reasons": readable(case.reasons), "account_count": len(case.accounts), "trail": trail}
+    return {k: getattr(case, k) for k in keys} | extra
 
 
 def details(case: Case) -> dict[str, Any]:
@@ -101,9 +107,9 @@ def details(case: Case) -> dict[str, Any]:
                 "payment_format",
                 "flagged",
                 "risk",
-                "reasons",
             )  # fmt: skip
         }
+        | {"reasons": readable(t.reasons)}
         for t in case.transactions
     ]
     return summary(case) | {

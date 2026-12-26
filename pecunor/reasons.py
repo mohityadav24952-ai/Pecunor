@@ -1,6 +1,7 @@
 """Plain-English reasons for a score. Uses only the standard library, because the small server imports it."""
 
 import math
+import re
 from collections.abc import Callable
 
 # Fixed lists, so that a code means the same thing in every dataset. Codes start at 1. Code 0 means unknown.
@@ -84,6 +85,33 @@ MISSING = {
 }
 
 
+# Wording that visitors found hard to read. The saved cases still contain the old sentences.
+CLEARER: list[tuple[str, str | Callable[[re.Match[str]], str]]] = [
+    # The feature counts payments from this sender to this receiver, not the other way.
+    (
+        r"^These two accounts had (\d+) payments in 72 h$",
+        lambda m: {
+            "0": "The sender had not paid this receiver in the previous 72 hours",
+            "1": "The sender had already paid this receiver once in the previous 72 hours",
+        }.get(m[1], f"The sender had already paid this receiver {m[1]} times in the previous 72 hours"),
+    ),
+    (r"^Payment is (.+) of what the sender received in 24 h$",
+     r"This payment equals \1 of the money the sender received in the previous 24 hours"),
+    (r" in (?:the last )?(\d+) h$", r" in the previous \1 hours"),
+    (r"(\d) h (earlier|before)", r"\1 hours \2"),
+    (r"(\d) min (earlier|before)", r"\1 minutes \2"),
+    (r"\b1 different accounts\b", "1 account"),
+    (r"\b1 payments\b", "1 payment"),
+]  # fmt: skip
+
+
+def clearer(text: str) -> str:
+    """The same fact in easier words. Safe to use twice."""
+    for old, new in CLEARER:
+        text = re.sub(old, new, text)
+    return text
+
+
 def explain(names: list[str], values: list[float], impact: list[float], limit: int = 4) -> list[dict[str, object]]:
     """The features that raised the score most. `impact` is the SHAP value from LightGBM, in log-odds."""
     order = sorted(range(len(names)), key=lambda i: -impact[i])
@@ -99,5 +127,5 @@ def explain(names: list[str], values: list[float], impact: list[float], limit: i
             text = "No money loop found"
         else:
             text = text.format(show(value))
-        reasons.append({"feature": names[i], "text": text, "impact": round(impact[i], 3)})
+        reasons.append({"feature": names[i], "text": clearer(text), "impact": round(impact[i], 3)})
     return reasons
