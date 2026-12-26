@@ -66,3 +66,32 @@ export type Results = {
     date_only?: { without_tail: number; with_tail: number };
   };
 };
+
+export type Section = "what_happened" | "money_trail" | "why_flagged" | "next_steps" | "limits";
+export type Claim = { section: Section; text: string; payments: string[]; documents: string[]; case_totals: boolean };
+
+export type DocumentNote = {
+  id: string;
+  section: string;
+  title: string;
+  note: string;
+  document: { title: string; publisher: string; url: string; version: string; accessed: string };
+};
+
+export type Draft = {
+  version: number;
+  state: "draft" | "approved" | "rejected" | "replaced";
+  origin: "model" | "template" | "edited";
+  why_template: string;
+  model: string;
+  repaired: boolean;
+  created_by: string;
+  created: string;
+  decided_by: string;
+  decided: string;
+  reason: string;
+  claims: Claim[];
+  documents: Record<string, DocumentNote>;
+};
+
+export type ExampleDrafts = { documents: Record<string, DocumentNote>; drafts: Record<string, Claim[]> };

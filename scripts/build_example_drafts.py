@@ -20,8 +20,8 @@ def build() -> dict:
     drafts = {c["id"]: [claim.model_dump() for claim in template(CaseFile(c, library))] for c in cases}
     cited = sorted({d for claims in drafts.values() for claim in claims for d in claim["documents"]})
     return {
-        "notice": "Example drafts from the template. Synthetic data. Contains facts from 'IBM Transactions for Anti Money "
-        "Laundering (AML)' by Erik Altman, CDLA-Sharing-1.0.",
+        "notice": "Example drafts from the template. Synthetic data. Contains facts from 'IBM Transactions for Anti "
+        "Money Laundering (AML)' by Erik Altman, CDLA-Sharing-1.0.",
         "sections": SECTIONS,
         "documents": {d: library.source(d) for d in cited},
         "drafts": drafts,

@@ -68,9 +68,10 @@ function AccountMark({ account, x, y }: { account: Account; x: number; y: number
   return <rect className="mark" x={x - 11} y={y - 11} width="22" height="22" rx="3" />;
 }
 
-const scaled = (width: number): CSSProperties => ({ minWidth: Math.min(width * 0.72, 620), maxWidth: width * 1.45 });
+const scaled = (width: number) =>
+  ({ "--small": `${width * 0.44}px`, minWidth: Math.min(width * 0.72, 620), maxWidth: width * 1.45 }) as CSSProperties;
 
-function TrailMap({ accounts, transactions, onSelect, state, moving, reached }: ViewProps) {
+export function TrailMap({ accounts, transactions, onSelect, state, moving, reached }: ViewProps) {
   const { points, width, height } = layoutMap(accounts, transactions);
   const offsets = bends(transactions);
   const lines = widths(transactions);

@@ -190,7 +190,7 @@ def write_report(
         wrong = [{"claim": c.model_dump(), "errors": e} for c, e in zip(state["claims"], errors, strict=True) if e]
         good = [c for c, e in zip(state["claims"], errors, strict=True) if not e]
         new = ask(state, RULES + REPAIR, {"wrong_claims": wrong, "missing": state["check"]["missing"]})
-        return new if new.get("stop") else new | {"claims": good + new["claims"]}
+        return new if new.get("stop") else new | {"claims": new["claims"] + good}
 
     def template_step(state: State) -> State:
         progress("template")

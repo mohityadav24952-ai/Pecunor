@@ -41,6 +41,7 @@ export default function HowItWorksPage() {
           <li><strong>Score the risk.</strong> Five models are compared, from simple rules to a graph neural network. This site uses the better of the two LightGBM models, because it runs on a small free server.</li>
           <li><strong>Build cases.</strong> The highest scores of each day become alerts. Alerts that share an account within 72 hours become one case.</li>
           <li><strong>Ask a person.</strong> An investigator reads the money trail and the reasons, then escalates or dismisses the case. The model never decides.</li>
+          <li><strong>Write a report.</strong> An assistant can write a draft from the case facts and official documents. Plain code checks each number, date and id. The draft counts only after a person approves it.</li>
         </ol>
       </section>
       <section>

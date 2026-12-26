@@ -7,6 +7,7 @@ import { BRAND } from "@/lib/brand";
 
 const PAGES = [
   ["/", "Cases"],
+  ["/tour", "Tour"],
   ["/results", "Model results"],
   ["/how-it-works", "How it works"],
 ] as const;

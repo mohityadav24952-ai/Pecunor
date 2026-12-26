@@ -1,4 +1,4 @@
-import type { CaseDetails, CaseSummary, Results } from "./types";
+import type { CaseDetails, CaseSummary, Claim, Draft, ExampleDrafts, Results } from "./types";
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 const TOKEN_KEY = "pecunor-token";
@@ -10,17 +10,27 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** For a refused draft: one list of problems per statement. */
+    public problems: { errors: string[][]; missing: string[] } = { errors: [], missing: [] },
   ) {
     super(message);
   }
+}
+
+function errorFrom(detail: unknown, status: number): ApiError {
+  if (typeof detail === "string") return new ApiError(detail, status);
+  if (detail && typeof detail === "object" && "message" in detail) {
+    const d = detail as { message: string; errors: string[][]; missing: string[] };
+    return new ApiError(d.message, status, { errors: d.errors, missing: d.missing });
+  }
+  return new ApiError("The server did not accept this request.", status);
 }
 
 async function request<T>(path: string, init: RequestInit = {}, timeoutMs = 4000): Promise<T> {
   const response = await fetch(`${API}${path}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-    const message = typeof body?.detail === "string" ? body.detail : "The server did not accept this request.";
-    throw new ApiError(message, response.status);
+    throw errorFrom(body?.detail, response.status);
   }
   return (await response.json()) as T;
 }
@@ -40,32 +50,30 @@ async function demoCases(): Promise<CaseDetails[]> {
   }));
 }
 
-/** Try the server first. If it is asleep, missing or failing, use the saved demo copy. */
-async function liveOrDemo<T>(path: string, demo: () => Promise<T>): Promise<Loaded<T>> {
-  if (API) {
+/** A sleeping server needs up to a minute. Render may answer with an error while it wakes up, so try a few times. */
+async function patient<T>(path: string): Promise<T> {
+  if (!API) throw new ApiError("No server is set up.", 0);
+  for (let left = 4; ; left--) {
     try {
-      return { data: await request<T>(path), origin: "live" };
+      return await request<T>(path, {}, 40000);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) throw error;
+      const final = error instanceof ApiError && error.status > 0 && error.status < 500;
+      if (final || left === 0) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 3000));
     }
   }
-  return { data: await demo(), origin: "demo" };
 }
 
-export async function getCases(): Promise<Loaded<CaseSummary[]>> {
-  const result = await liveOrDemo<{ cases: CaseSummary[] }>("/api/cases?limit=100", async () => ({
-    cases: await demoCases(),
-  }));
-  return { data: result.data.cases, origin: result.origin };
-}
+export const getDemoCases = (): Promise<CaseSummary[]> => demoCases();
+export const getLiveCases = async (): Promise<CaseSummary[]> =>
+  (await patient<{ cases: CaseSummary[] }>("/api/cases?limit=100")).cases;
 
-export function getCase(id: string): Promise<Loaded<CaseDetails>> {
-  return liveOrDemo(`/api/cases/${encodeURIComponent(id)}`, async () => {
-    const found = (await demoCases()).find((c) => c.id === id);
-    if (!found) throw new ApiError("Case not found.", 404);
-    return found;
-  });
+export async function getDemoCase(id: string): Promise<CaseDetails> {
+  const found = (await demoCases()).find((c) => c.id === id);
+  if (!found) throw new ApiError("Case not found.", 404);
+  return found;
 }
+export const getLiveCase = (id: string) => patient<CaseDetails>(`/api/cases/${encodeURIComponent(id)}`);
 
 /** Results are fixed files, so the saved copy is always correct and needs no server. */
 export async function getResults(): Promise<Results> {
@@ -84,15 +92,17 @@ export async function logIn(username: string, password: string): Promise<void> {
   sessionStorage.setItem(TOKEN_KEY, reply.token);
 }
 
-async function change(path: string, body: object): Promise<CaseDetails> {
+const authorization = () => ({ Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY) ?? ""}` });
+
+async function change<T = CaseDetails>(path: string, body: object): Promise<T> {
   try {
-    return await request<CaseDetails>(
+    return await request<T>(
       path,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY) ?? ""}`,
+          ...authorization(),
         },
         body: JSON.stringify(body),
       },
@@ -108,3 +118,48 @@ export const act = (id: string, action: "open" | "escalate" | "dismiss", reason:
   change(`/api/cases/${encodeURIComponent(id)}/actions`, { action, reason });
 
 export const addNote = (id: string, text: string) => change(`/api/cases/${encodeURIComponent(id)}/notes`, { text });
+
+const drafts = (id: string) => `/api/cases/${encodeURIComponent(id)}/drafts`;
+
+export const getDrafts = async (id: string) => (await request<{ drafts: Draft[] }>(drafts(id), {}, 20000)).drafts;
+
+/** The saved example that visitors see. It was made from the template, without an AI model. */
+export async function getExample(id: string): Promise<Pick<Draft, "claims" | "documents"> | null> {
+  const all = (await (await fetch("/demo/drafts.json")).json()) as ExampleDrafts;
+  const claims = all.drafts[id];
+  return claims ? { claims, documents: all.documents } : null;
+}
+
+/** The server sends one line of JSON for each step, and the finished draft in the last line. */
+export async function createDraft(id: string, onStep: (step: string) => void): Promise<Draft> {
+  const response = await fetch(`${API}${drafts(id)}`, {
+    method: "POST", headers: authorization(), signal: AbortSignal.timeout(90000),
+  });
+  if (!response.ok || !response.body) {
+    if (response.status === 401) logOut();
+    const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    throw errorFrom(body?.detail, response.status);
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let rest = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    rest += decoder.decode(value, { stream: !done });
+    const lines = rest.split("\n");
+    rest = lines.pop() ?? "";
+    for (const line of lines.filter(Boolean)) {
+      const message = JSON.parse(line) as { step?: string; draft?: Draft; error?: string };
+      if (message.error) throw new ApiError(message.error, 500);
+      if (message.step) onStep(message.step);
+      if (message.draft) return message.draft;
+    }
+    if (done) throw new ApiError("The connection ended early. Reload the page to see if the draft was saved.", 500);
+  }
+}
+
+export const editDraft = (id: string, version: number, claims: Claim[]) =>
+  change<Draft>(`${drafts(id)}/${version}/edit`, { claims });
+
+export const decideDraft = (id: string, version: number, decision: "approve" | "reject", reason: string) =>
+  change<Draft>(`${drafts(id)}/${version}/decision`, { decision, reason });
