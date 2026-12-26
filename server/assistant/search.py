@@ -13,7 +13,7 @@ HERE = Path(__file__).parent
 STOP = set(
     """a an and any are as at be been but by can do does for from had has have how i if in into is it its may must
     not of on or should so than that the their them then there these they this to was we were what when where which
-    who why will with would you""".split()
+    who why will with would you""".split()  # noqa: SIM905
 )
 
 
