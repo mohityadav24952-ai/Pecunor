@@ -132,6 +132,20 @@ One seed. 1,108 payments after 10 September, 59.1% of them laundering.
 
 Keeping these days would make every model look better than it is.
 
+### Validation results
+Mean and spread over seeds, before the test was opened. Do not quote them as model quality: validation was used for tuning.
+
+| Model | PR-AUC | F1 |
+|---|---|---|
+| Rules | 0.0098 | 0.0593 |
+| Logistic Regression | 0.0256 | 0.0693 |
+| LightGBM, tabular | 0.3437 ± 0.0024 | 0.4121 ± 0.0023 |
+| LightGBM, tabular + graph | 0.5453 ± 0.0024 | 0.5768 ± 0.0047 |
+| GNN | 0.5406 ± 0.0036 | 0.5714 ± 0.0025 |
+
+Other validation metrics: Not measured yet, because the program did not save them. All runs, settings and proof files:
+`docs/TRAINING_LOG.md`. Full report: `docs/TRAINING_REPORT.md`.
+
 ## How results are measured
 - Time split, tuning on validation, test opened once and logged in `test_log.json`.
 - PR-AUC, F1 at the threshold chosen on validation, precision and recall at the daily alert budget, calibration error.

@@ -4,8 +4,8 @@ This file lets a new person, or a new AI coding assistant, continue the project 
 Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the Kaggle results.
 
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
-- **Live site:** none yet. Nothing is deployed.
-- **State in one line:** Release 1 is finished and the real results are published. Next is deployment (section 8, step 4).
+- **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com. Login there is not checked yet.
+- **State in one line:** Release 1 is finished and the real results are published. Next are the live checks (section 8, step 4).
   Release 2 is not started.
 
 ## 0. Start here
@@ -99,7 +99,7 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-PostgreSQL on Neon, the API on Render, the dashboard on Vercel. After the last
+The live site with a login. After the last
 visual redesign, login was not clicked through again against a live API. The web tests cover it.
 
 ## 4. How it works
@@ -376,11 +376,12 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 34 decisions with reasons |
+| `docs/DECISIONS.md` | 35 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |
 | `docs/INTERVIEW_GUIDE.md` | Explanations and 30 questions |
+| `docs/TRAINING_LOG.md`, `docs/TRAINING_REPORT.md` (and PDF) | Every training run, and the final report. Proof files: `docs/training/` |
 
 ## 11. Before you finish a work session
 

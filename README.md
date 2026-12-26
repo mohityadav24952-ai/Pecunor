@@ -83,7 +83,8 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 ## Documents
 [Handover](HANDOVER.md) · [Blueprint](BLUEPRINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Research](docs/RESEARCH.md) ·
 [Decisions](docs/DECISIONS.md) · [Data card](docs/DATA_CARD.md) · [Model card](docs/MODEL_CARD.md) ·
-[Kaggle steps](docs/KAGGLE.md) · [Deployment](docs/DEPLOYMENT.md) · [Interview guide](docs/INTERVIEW_GUIDE.md)
+[Kaggle steps](docs/KAGGLE.md) · [Deployment](docs/DEPLOYMENT.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) ·
+[Training report](docs/TRAINING_REPORT.md) ([PDF](docs/TRAINING_REPORT.pdf)) · [Training log](docs/TRAINING_LOG.md)
 
 ## Credit
 - Data: IBM Transactions for Anti Money Laundering by Erik Altman, under the
