@@ -376,7 +376,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 33 decisions with reasons |
+| `docs/DECISIONS.md` | 34 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

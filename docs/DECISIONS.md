@@ -37,3 +37,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 31 | Dark stage at the top of each page, light page below | The money trail stands out on dark. Tables and forms are easier to read on light |
 | 32 | Renamed from MuleTrace to Pecunor on 2026-12-24. Case ids changed from `MT-` to `PC-` | Another project named MuleTrace uses the same dataset. The new name comes from "pecunia", Latin for money |
 | 33 | The Spark parity test is skipped on Windows, even when Java is installed | Spark needs `winutils.exe` to write files there. The failure also stopped `run.py test` before the web tests. `scripts/check_spark_windows.py` compares the rows in memory instead, and CI and Kaggle run the full test |
+| 34 | API and database both in Singapore | Every request reads the database several times, so the two must be close. Singapore is also the nearest of these regions to India |

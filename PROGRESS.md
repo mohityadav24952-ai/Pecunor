@@ -35,9 +35,10 @@ PostgreSQL on Neon, Render, Vercel.
 Deployment: `docs/DEPLOYMENT.md`. If a site asks for a card, stop.
 
 ## Exact next command
-Owner: follow `docs/DEPLOYMENT.md` (`HANDOVER.md`, section 8, step 4). First create the secret for the API:
+Owner: follow `docs/DEPLOYMENT.md` (`HANDOVER.md`, section 8, step 4). First create the password hash for the API
+(Render creates `JWT_SECRET` by itself):
 ```powershell
-.venv\Scripts\python run.py secret
+.venv\Scripts\python run.py hash-password
 ```
 The Kaggle output is in `outputs\hi_small` on the laptop that made this update. It is not in Git, so keep a copy of
 `pecunor_results.zip`.

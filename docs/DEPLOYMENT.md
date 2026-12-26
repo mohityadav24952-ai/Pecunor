@@ -5,9 +5,12 @@ Everything here is free. **If any site asks for a card, stop.** The dashboard al
 ## Before you start
 - Tests pass: `.venv\Scripts\python run.py test`
 - The code is on GitHub and the CI run is green.
+- Sign in to Render and Vercel with the GitHub account that **owns** the repository. Vercel does not let a collaborator
+  import a repository of another personal account. A collaborator can use a fork instead.
 
 ## 1. Database on Neon
-1. Create a project on https://neon.com. Choose a region near your Render region.
+1. Create a project on https://neon.com. Choose AWS Asia Pacific 1 (Singapore), the same region as the API in
+   `render.yaml`. Add no other service: Pecunor needs only Postgres.
 2. Copy the connection string. It starts with `postgresql://`. Keep it private.
 
 ## 2. API on Render
@@ -16,7 +19,8 @@ Everything here is free. **If any site asks for a card, stop.** The dashboard al
    - `DATABASE_URL`: the string from Neon.
    - `INVESTIGATOR_PASSWORD_HASH`: create it with `.venv\Scripts\python run.py hash-password`. Paste only the part
      after `=`.
-   - `ALLOWED_ORIGINS`: the dashboard address from step 3, without a slash at the end.
+   - `ALLOWED_ORIGINS`: the dashboard address from step 3, without a slash at the end. It does not exist yet, so type
+     `http://localhost:3000` for now.
 3. Open `https://YOUR-API.onrender.com/api/health`. It must show `"status":"ok"`.
 
 The free server sleeps after 15 minutes without visitors. The next visit takes about a minute.
