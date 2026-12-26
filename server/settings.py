@@ -35,6 +35,11 @@ class Settings:
     bundle_dir: Path = ROOT / "server" / "data"
     requests_per_minute: int = 120
     logins_per_minute: int = 5
+    # Case assistant. Without a key it writes template reports.
+    groq_api_key: str = field(default="", repr=False)
+    groq_model: str = "openai/gpt-oss-120b"
+    drafts_per_minute: int = 3
+    model_drafts_per_day: int = 20
 
     @property
     def login_enabled(self) -> bool:
@@ -49,6 +54,8 @@ def load_settings() -> Settings:
         jwt_secret=env.get("JWT_SECRET", ""),
         username=env.get("INVESTIGATOR_USERNAME", "investigator"),
         password_hash=env.get("INVESTIGATOR_PASSWORD_HASH", ""),
+        groq_api_key=env.get("GROQ_API_KEY", ""),
+        groq_model=env.get("GROQ_MODEL", "") or Settings.groq_model,
         allowed_origins=[
             o.strip() for o in env.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()
         ],

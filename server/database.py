@@ -30,6 +30,7 @@ class Case(Base):
     transactions: Mapped[list["CaseTransaction"]] = relationship(order_by="CaseTransaction.position")
     notes: Mapped[list["Note"]] = relationship(order_by="Note.id")
     audit: Mapped[list["AuditEntry"]] = relationship(order_by="AuditEntry.id")
+    drafts: Mapped[list["Draft"]] = relationship(order_by="Draft.version.desc()")
 
 
 class CaseTransaction(Base):
@@ -67,6 +68,30 @@ class AuditEntry(Base):
     action: Mapped[str] = mapped_column(String(20))
     detail: Mapped[str] = mapped_column(String(200), default="")
     created: Mapped[str] = mapped_column(String(25), default=now)
+
+
+class Draft(Base):
+    """One version of a report. The text of a version never changes: an edit makes a new version.
+
+    A new table, because `create_all` adds missing tables to the live database but never changes existing ones.
+    """
+
+    __tablename__ = "drafts"
+    case_id: Mapped[str] = mapped_column(ForeignKey("cases.id"), primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    state: Mapped[str] = mapped_column(String(12), default="draft")  # draft, approved, rejected or replaced
+    origin: Mapped[str] = mapped_column(String(12))  # model, template or edited
+    claims: Mapped[list] = mapped_column(JSON)
+    why_template: Mapped[str] = mapped_column(String(200), default="")
+    model: Mapped[str] = mapped_column(String(80), default="")
+    prompt_version: Mapped[str] = mapped_column(String(20), default="")
+    calls: Mapped[int] = mapped_column(default=0)
+    repaired: Mapped[bool] = mapped_column(default=False)
+    created_by: Mapped[str] = mapped_column(String(50))
+    created: Mapped[str] = mapped_column(String(25), default=now, index=True)
+    decided_by: Mapped[str] = mapped_column(String(50), default="")
+    decided: Mapped[str] = mapped_column(String(25), default="")
+    reason: Mapped[str] = mapped_column(String(200), default="")
 
 
 def connect(url: str) -> Engine:

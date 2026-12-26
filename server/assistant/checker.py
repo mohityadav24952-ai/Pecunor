@@ -132,6 +132,11 @@ def check_claim(claim: Claim, case: CaseFile) -> list[str]:
         problems.append(f"'{m[0]}' is a verdict or a decision. Only a person may decide.")
     if LINK.search(claim.text):
         problems.append("It contains a link, code or an instruction.")
+    said = words(claim.text)
+    for note in case.notes:
+        typed = " ".join(words(note))
+        if any(" ".join(said[i : i + 5]) in typed for i in range(len(said) - 4)):
+            problems.append("It copies an investigator note. Notes are not evidence.")
 
     evidence = Evidence(claim, case)
     notes = [case.library.notes[d] for d in claim.documents]
@@ -197,8 +202,8 @@ def check_claim(claim: Claim, case: CaseFile) -> list[str]:
 
     if notes and not claim.payments and not claim.case_totals:
         known = {stem(w) for n in notes for w in words(f"{n['title']} {n['note']}")}
-        said = {stem(w) for w in words(claim.text)}
-        if len(said & known) < min(3, len(said)):
+        used = {stem(w) for w in said}
+        if len(used & known) < min(3, len(used)):
             problems.append("The sentence shares almost no words with the cited document section.")
     return problems
 

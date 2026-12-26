@@ -65,7 +65,19 @@ jobs:
       - run: docker build -t pecunor-api .
       - name: Start with 512 MB, like the free server, and check it
         run: |
-          docker run -d --name api --memory 512m -p 8000:8000 pecunor-api
+          hash=$(docker run --rm pecunor-api python -c "from server.security import hash_password as h; print(h('ci-only-password'))")
+          docker run -d --name api --memory 512m -p 8000:8000 -e JWT_SECRET=ci-only-ci-only-ci-only-ci-only-ci-only \
+            -e INVESTIGATOR_PASSWORD_HASH="$hash" pecunor-api
           for i in $(seq 1 30); do curl -sf localhost:8000/api/health && break; sleep 1; done
           curl -sf "localhost:8000/api/cases?limit=1"
           docker stats --no-stream api
+      - name: Write drafts, then check the highest memory use
+        run: |
+          token=$(curl -sf localhost:8000/api/login -H 'Content-Type: application/json' \
+            -d '{"username":"investigator","password":"ci-only-password"}' | python3 -c "import json,sys; print(json.load(sys.stdin)['token'])")
+          for id in PC-0001 PC-0007 PC-0059; do
+            curl -sf -X POST -H "Authorization: Bearer $token" -H 'Content-Length: 0' "localhost:8000/api/cases/$id/drafts" | tail -c 200
+          done
+          peak=$(docker exec api cat /sys/fs/cgroup/memory.peak)
+          echo "Highest memory use: $((peak / 1000000)) MB of 512 MB"
+          test "$peak" -lt 450000000
