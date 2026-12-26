@@ -54,3 +54,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 48 | Visitors without a login see an example draft made by the template | It needs no key and no server, and it is labelled as an example without AI |
 | 49 | The tour is a separate page about one real case, PC-0001 | It is easy to skip, to link and to replay. Its amounts are added up from the case data, and a test checks the story against that data |
 | 50 | The new website also works with the old API | A merge updates the website by itself, but the API on Render only by hand. In between, visitors see the example drafts |
+| 51 | The pipeline waits up to 10 seconds when Windows refuses to rename its output folder | A virus scanner can hold new files for a moment. The slow tests failed because of it several times. The data and the results do not change |

@@ -67,6 +67,9 @@ notes. So it should reach these numbers. They prove that the code is consistent,
 Agent and checker measures use the same checker. For the agent they show what code can see. Only the hand check shows
 if a sentence really means what its source says.
 
+**Server memory:** highest use 128 MB of 512 MB, in the Docker test on GitHub Actions while the server wrote 3 template drafts. A draft with
+the real AI model was not part of this test.
+
 ## 6. What a person must do
 1. Put a free Groq key into `.env` as `GROQ_API_KEY`. Never paste it into a chat.
 2. Run `python scripts/evaluate_assistant.py --model`. It waits between cases because of the free limits. If the daily limit

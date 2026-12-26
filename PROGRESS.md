@@ -22,7 +22,7 @@ assistant and the new design, is built on branch `release-2`. It is not merged a
 | 5. Table `drafts` and routes | Done |
 | 6. New pages, tour and report panel | Done. Two rounds of screenshots and fixes |
 | 7. Evaluation | Template and checker measured. AI model: Not measured yet |
-| 8. Documents, full tests, pull request | Done when the pull request is open and green |
+| 8. Documents, full tests, pull request | Done: https://github.com/mohityadav24952-ai/Pecunor/pull/1 |
 
 ## Acceptance tests
 
@@ -32,7 +32,7 @@ assistant and the new design, is built on branch `release-2`. It is not merged a
 | A16 to A20, A22 to A26 | Passed in automatic tests, with a fake model |
 | A21 injected notes | Passed with a fake model. With the real model: Not measured yet |
 | A27 evaluation | Open. The template part is done. The agent part needs the owner's key |
-| A28 memory under 512 MB | Measured by the CI job `server-image`. See its log in the pull request |
+| A28 memory under 512 MB | Passed in GitHub Actions on 2026-12-26: highest use 128 MB while it wrote 3 template drafts, run 51968999020 |
 | A29 panel in the browser | Passed: web tests and a local browser check with a fake model |
 | A30 page widths, keyboard, reduced motion | Passed in a local browser check: no sideways scroll at 375, 768 and 1440 px, text contrast AA |
 
