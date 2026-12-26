@@ -2,7 +2,8 @@
 
 You need a free Kaggle account. Internet inside a notebook needs a phone-verified account. No card is needed.
 
-**Run time.** Not measured yet on Kaggle. Plan for up to one full session per notebook. Measured on the laptop with
+**Run time.** Measured on 2026-12-26: LightGBM tuning took 2.5 hours, GNN tuning 10 minutes and GNN training 17 minutes.
+The total time of each notebook was not recorded. Plan for up to one full session per notebook. Measured on the laptop with
 random data: features for 1M payments take 5 s, so 5M should be quick. Tuning and GNN training are the slow parts. A session may last 12 hours, and the free GPU limit is 30 hours a week. If a session
 stops, nothing is lost: see "If it stops".
 

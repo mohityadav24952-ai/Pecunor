@@ -11,16 +11,28 @@ which laundering patterns?
 
 ## Results
 <!-- results:start -->
-| Model | PR-AUC | F1 | Precision at budget | Recall at budget |
-|---|---|---|---|---|
-| Rules | Not measured yet | Not measured yet | Not measured yet | Not measured yet |
-| Logistic Regression | Not measured yet | Not measured yet | Not measured yet | Not measured yet |
-| LightGBM, tabular | Not measured yet | Not measured yet | Not measured yet | Not measured yet |
-| LightGBM, tabular + graph | Not measured yet | Not measured yet | Not measured yet | Not measured yet |
-| GNN | Not measured yet | Not measured yet | Not measured yet | Not measured yet |
+Dataset: hi_small (synthetic). Test opened: 2026-12-26T01:32:37+00:00. Budget: 500 alerts per day.
 
-The full run on IBM HI-Small needs Kaggle. See [docs/KAGGLE.md](docs/KAGGLE.md).
+| Model | PR-AUC (95% interval) | F1 | Precision at budget | Recall at budget | Seeds |
+|---|---|---|---|---|---|
+| Rules | 0.004 (0.002 to 0.009) | 0.012 ± 0.000 | 0.017 ± 0.000 | 0.018 ± 0.000 | 1 |
+| Logistic Regression | 0.015 (0.012 to 0.020) | 0.023 ± 0.000 | 0.041 ± 0.000 | 0.043 ± 0.000 | 1 |
+| LightGBM, tabular | 0.207 (0.164 to 0.257) | 0.299 ± 0.003 | 0.313 ± 0.001 | 0.327 ± 0.001 | 3 |
+| LightGBM, tabular + graph | 0.436 (0.368 to 0.507) | 0.436 ± 0.007 | 0.443 ± 0.002 | 0.464 ± 0.002 | 3 |
+| GNN | 0.444 (0.375 to 0.518) | 0.417 ± 0.021 | 0.439 ± 0.003 | 0.459 ± 0.003 | 3 |
+
+- Graph features added to LightGBM: PR-AUC +0.229 (+0.191 to +0.265), clear.
+- GNN instead of tabular LightGBM: PR-AUC +0.238 (+0.186 to +0.285), clear.
+- GNN against LightGBM with graph features: PR-AUC +0.008 (-0.026 to +0.041), not clear, the interval includes zero.
 <!-- results:end -->
+
+**Answer to the research question:** on this synthetic test, adding graph features to LightGBM raises PR-AUC from 0.207 to 0.436.
+The gain is clear for all 8 named patterns, but there is no gain for laundering without a named pattern.
+No clear overall difference was found between the GNN and LightGBM with graph features.
+
+Important limits: all 1,000 test alerts of the served model are ACH payments, so it missed all 122 laundering payments of
+other types. All models miss almost all of the laundering without a named pattern. On LI-Small, where laundering is rarer,
+scores are much lower. Details: [model card](docs/MODEL_CARD.md).
 
 Runs on the built-in fake sample only prove that the code works. They are never reported as model performance.
 
@@ -40,7 +52,7 @@ flowchart LR
 What I took care of:
 - **No looking into the future.** Tests delete later payments and check that no earlier feature changes. The GNN has the
   same test.
-- **The date trap.** Days after the main period are almost only laundering. They are removed and measured separately.
+- **The date trap.** In the days after the main period, 59% of payments are laundering. They are removed and measured separately.
 - **A fair comparison.** The GNN and the graph-feature model start from the same tabular features and get the same number
   of tuning trials.
 - **Honest uncertainty.** 3 seeds, and intervals that keep payments of one laundering scheme together.

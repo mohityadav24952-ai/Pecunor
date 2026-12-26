@@ -1,6 +1,6 @@
 {
   "model": "lgbm_graph",
-  "data_kind": "sample",
+  "data_kind": "ibm_hi_small",
   "features": [
     "log_amount",
     "pay_currency",
@@ -39,11 +39,11 @@
     "common_sources"
   ],
   "calibration": {
-    "threshold": 0.4671592057538638,
-    "slope": 1.3731526367547722,
-    "intercept": 0.5101009537720865,
+    "threshold": 0.26413440093772944,
+    "slope": 1.0420489543999953,
+    "intercept": -0.09196193488780074,
     "is_probability": true,
-    "val_pr_auc": 0.8862777807205804,
-    "val_f1": 0.8384879725085911
+    "val_pr_auc": 0.5480271034119379,
+    "val_f1": 0.5807580174927114
   }
 }

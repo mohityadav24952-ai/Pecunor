@@ -47,8 +47,9 @@ Table 3 is a useful warning: boosted trees trained on other HI data score about 
   activity stops. The advice is to test on day 10, not day 11 and later.
 - An independent audit (https://arxiv.org/abs/2605.18913) counts 5,078,345 rows in HI-Small, of which 1,108 rows
   fall on 11 to 18 September. It finds those days are **57 to 73% laundering per row**, not 100%.
-- **The two sources disagree** (creator: no legitimate rows; audit: 57 to 73%). Our data-quality report measures
-  this directly. Until the real file is processed the value is "Not measured yet".
+- **The two sources disagree** (creator: no legitimate rows; audit: 57 to 73%). Our data-quality report measured
+  this on 2026-12-26: 5,078,345 rows, 1,108 of them after 10 September, and **59.1% of those are laundering** (57 to 73%
+  per day). This agrees with the audit. In LI-Small it is 60.1% of 223 rows.
 
 What Pecunor does: the tail is removed from train, validation and headline test; it is reported separately; no
 feature contains a date, day number or weekday; and a "date-only" probe shows how much a cheat would gain.

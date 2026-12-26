@@ -8,7 +8,10 @@ Read this until you can explain each part without looking. Small examples are us
 > laundering patterns. I was strict about leakage: a feature may only use earlier transactions, and tests check this. The
 > best alerts are grouped into cases with a money trail, and a human decides."
 
-Then give your measured result from MODEL_CARD.md. **If it says "Not measured yet", say that the full run is not done.**
+Then give the measured result:
+> "On the synthetic HI-Small test, graph features raised PR-AUC from 0.207 to 0.436. The GNN reached 0.444, which is not a
+> clear difference from LightGBM with graph features. With 500 alerts a day, the served model finds 46% of the laundering
+> payments, and 44% of its alerts are correct. Its big weakness: it only alerts on ACH payments."
 
 ## 2. Money laundering patterns
 A **mule** is a person whose account is used to move criminal money. Laundering has three steps: **placement** (dirty
@@ -112,7 +115,7 @@ tuning. Both start from the same tabular inputs, so the comparison is fair.
 
 **5. Why not cross-validation?** Random folds would mix future and past. Rolling time folds are possible, but ten days are too short for many folds.
 
-**6. What is the date trap?** After the main period almost only laundering is left. I removed those days and measured how much a date-only cheat would gain.
+**6. What is the date trap?** In the days after the main period, 59% of payments are laundering. I removed those days. A date-only cheat goes from PR-AUC 0.002 to 0.245 if they stay in, and my LightGBM with graph features from 0.438 to 0.635.
 
 **7. How do you prove there is no leakage?** I cannot prove it completely. I test the main risks: delete the future, change the future, same-minute payments, labels, and the sampler of the GNN.
 
@@ -140,15 +143,15 @@ tuning. Both start from the same tabular inputs, so the comparison is fair.
 
 **19. What does the interval of the difference tell you?** If it includes zero, I cannot claim that one model is better.
 
-**20. Why does recall differ by pattern?** Fan-in and fan-out are visible one step away. Long chains need more steps. Laundering with no pattern leaves little graph signal. Check my table before claiming this.
+**20. Why does recall differ by pattern?** For LightGBM with graph features, fan-in is found best (87%) and bipartite worst (59%) among named patterns. Laundering with no named pattern is almost never found (2%). A likely reason is that fans are visible one step away and unnamed laundering leaves little graph signal, but I did not test the reason.
 
-**21. What if LightGBM beats the GNN?** Then I say it. In the dataset paper, boosted trees with graph features also beat the basic GNNs on HI-Small.
+**21. Did the GNN beat LightGBM?** Not clearly. The difference is +0.008 PR-AUC, with an interval from -0.026 to +0.041. The GNN was better on scatter-gather, and LightGBM on fan-in, stack and bipartite. In the dataset paper, boosted trees with graph features also beat the basic GNNs on HI-Small.
 
 **22. Can you compare with the paper?** Not directly. I removed the tail, used no date and showed the GNN only the past.
 
 **23. How is the threshold chosen?** Best F1 on validation, then fixed. The product uses a daily budget instead.
 
-**24. What is Platt scaling?** A small logistic regression that turns scores into better probabilities. It keeps the order of the scores.
+**24. What is Platt scaling?** A small logistic regression that turns scores into better probabilities. It keeps the order of the scores. On the test, my model still says too high a risk in the middle range: about 23% predicted, 12% real.
 
 **25. How are cases made?** Alerts that share an account within 72 hours are joined with union-find, up to 40 payments.
 
@@ -160,7 +163,7 @@ tuning. Both start from the same tabular inputs, so the comparison is fair.
 
 **29. How would this change for a real bank?** Late and missing labels, only one bank's view, drift checks, privacy, access control, fairness tests, model approval, and investigator feedback.
 
-**30. What would you improve?** Longer data, rolling time tests, more GNN tuning, larger datasets, and a study of how useful the reasons are for people.
+**30. What would you improve?** First the dependence on ACH: the model missed all 122 laundering payments of other types. Then longer data, rolling time tests, more GNN tuning, larger datasets, and a study of how useful the reasons are for people.
 
 ## 11. Be honest about help
 If asked, say that you used an AI assistant to build this. Then show that you understand it: open

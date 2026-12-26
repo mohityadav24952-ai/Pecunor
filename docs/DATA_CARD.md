@@ -16,10 +16,17 @@ https://arxiv.org/abs/2306.16424
 | HI-Small | Training and main test | 5M transactions, 515K accounts, 5.1K laundering |
 | LI-Small | Final robustness test only | 7M transactions, 705K accounts, 4.0K laundering |
 
-Measured counts from our own pipeline: **Not measured yet**.
+Measured by our own pipeline on 2026-12-26:
+
+| File | Raw rows | Duplicates removed | Bad rows | Accounts | Laundering | Rows after 10 September | Laundering share of those rows |
+|---|---|---|---|---|---|---|---|
+| HI-Small | 5,078,345 | 9 | 0 | 515,088 | 5,177 | 1,108 | 59.1% |
+| LI-Small | 6,924,049 | 8 | 0 | 705,907 | 3,565 | 223 | 60.1% |
+
+The source states 4.0K laundering transactions for LI-Small, but we count 3,565. The reason is not known.
 
 ## Known problems
-1. **Date trap.** The main period is 1 to 10 September 2022. Later days hold mostly laundering. See RESEARCH.md section 2.
+1. **Date trap.** The main period is 1 to 10 September 2022. Later days hold about 59% laundering. See RESEARCH.md section 2.
 2. **Perfect labels.** Real banks never know all laundering. Results here are more optimistic than real life.
 3. **Laundering without a named pattern.** The Patterns file covers 8 patterns, but not every laundering payment.
 4. **Short period.** Ten days cannot show slow laundering or seasonal behaviour.
@@ -38,7 +45,7 @@ Community Data License Agreement, Sharing, 1.0: https://cdla.dev/sharing-1-0/
 
 - Raw data is never committed. `data/` is in `.gitignore`.
 - Metrics, charts and models are "Results" in the licence and have no extra conditions.
-- After the full run, `cases.json` holds a small number of selected and changed IBM rows. That file stays under CDLA
+- `cases.json` holds a small number of selected and changed IBM rows. That file stays under CDLA
   Sharing 1.0. The code writes the credit, the change notice and the licence link into the file itself.
 
 ## Fake sample data

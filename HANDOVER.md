@@ -1,17 +1,17 @@
 # Pecunor: handover
 
 This file lets a new person, or a new AI coding assistant, continue the project without the old chat.
-Written on 2026-12-25 against commit `da6b211`.
+Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the Kaggle results.
 
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
 - **Live site:** none yet. Nothing is deployed.
-- **State in one line:** Release 1 code is finished and tested on fake data. The real model results do not exist yet,
-  because the Kaggle runs have not been done. Release 2 is not started.
+- **State in one line:** Release 1 is finished and the real results are published. Next is deployment (section 8, step 4).
+  Release 2 is not started.
 
 ## 0. Start here
 
 If you are an AI assistant, read in this order: this file, `PROGRESS.md`, `BLUEPRINT.md`, `docs/ARCHITECTURE.md`,
-`docs/DECISIONS.md`. Then run section 5 to prove that the code works on your machine. Then do section 8, step 1.
+`docs/DECISIONS.md`. Then run section 5 to prove that the code works on your machine. Then do section 8, step 4.
 
 A first message that the new person can paste:
 
@@ -76,14 +76,14 @@ These come from the owner's original brief.
 | Data pipeline in DuckDB and in Spark, with quality report | Done. A CI test proves equal rows on the sample |
 | SQL analysis (5 files with CTEs and window functions) and exploration report | Done |
 | 35 past-only features and leakage tests | Done |
-| Five models, tuning, ablations, evaluation, MLflow tracking | Code done. Run only on fake data |
+| Five models, tuning, ablations, evaluation, MLflow tracking | Done. Run on HI-Small and LI-Small |
 | Cases, reasons, export | Done |
 | FastAPI backend | Done. Tested on SQLite. Not yet run on PostgreSQL |
 | Next.js dashboard | Done. Checked in a browser on desktop and mobile |
 | Docker image | Builds and answers with a 512 MB memory limit in CI |
 | GitHub Actions | All 6 jobs green |
-| Kaggle notebooks | Rehearsed from start to end on fake data, on CPU. Never run on Kaggle or on a GPU |
-| README, research, decisions, cards, Kaggle, deployment and interview guides | Done. Results tables wait for Kaggle |
+| Kaggle notebooks | Done. Both finished on Kaggle |
+| README, research, decisions, cards, Kaggle, deployment and interview guides | Done, with real results |
 
 **Last checks:** 55 Python tests passed and 1 was skipped on the laptop (it is always skipped on Windows, and it passes in CI). 11 web
 tests passed.
@@ -93,13 +93,13 @@ tests passed.
 | Test | State |
 |---|---|
 | A1 to A13 | Passed |
-| A14 Full HI-Small run | **Open.** Needs Kaggle |
-| A15 LI-Small robustness run | **Open.** Needs Kaggle |
+| A14 Full HI-Small run | Passed on 2026-12-26 |
+| A15 LI-Small robustness run | Passed on 2026-12-26 |
 
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-Any run on the IBM data, any GPU run, PostgreSQL on Neon, the API on Render, the dashboard on Vercel. After the last
+PostgreSQL on Neon, the API on Render, the dashboard on Vercel. After the last
 visual redesign, login was not clicked through again against a live API. The web tests cover it.
 
 ## 4. How it works
@@ -126,7 +126,7 @@ flowchart LR
 - **Main:** IBM Transactions for Anti Money Laundering, file HI-Small. The source states about 5M transactions, 515K
   accounts and 5.1K laundering transactions. **LI-Small** is used only for the final robustness test.
 - **Fake sample:** `pecunor/generator.py` writes a small file with the same columns. Its laundering is easy to find on
-  purpose. Tests, CI and the current demo use it.
+  purpose. Tests and CI use it. The demo now shows cases from the real run.
 - **The date trap:** the main period is 1 to 10 September 2022. Later days hold mostly laundering, so a model can cheat
   with the date. Those days are removed from train, validation and the headline test, and measured separately as the
   "tail probe". No feature is a date, day number or weekday.
@@ -279,11 +279,15 @@ Not in Git, so you must create them again: `.venv`, `data/`, `outputs/`, `build/
 - **Kaggle GPU:** choose T4 x2, not P100. New PyTorch versions may not support the P100.
 - **Laptop RAM:** run at most two heavy jobs together. Never run the full data there.
 - **New cases do not appear?** The database is not empty. Locally, delete `pecunor.db`. This also deletes notes.
+- **Port 8000 blocked on Windows.** Windows can reserve this port, and the API then stops with `winerror 10013`. The dashboard
+  still opens, but shows demo cases. Check with `netsh interface ipv4 show excludedportrange protocol=tcp`.
 - **Old name.** The project was called MuleTrace until 2026-12-24. The owner's local folder is still `C:\MuleTrace`.
 
 ## 8. What to do next, in order
 
-### Step 1. Kaggle run (most important, a person must do this)
+### Step 1. Kaggle run: done on 2026-12-26
+The steps stay here in case the run must be repeated.
+
 Full steps are in `docs/KAGGLE.md`. Short version:
 1. `python run.py kaggle` creates `build/pecunor_code.zip`. It needs only Python, not the full setup.
 2. On Kaggle, with a phone-verified account, upload the ZIP as a **private** dataset named `pecunor-code`.
@@ -294,10 +298,12 @@ Full steps are in `docs/KAGGLE.md`. Short version:
 5. If a notebook prints `NOT FINISHED`, add its output as an input and run it again. Finished steps are skipped.
 6. Download `pecunor_results.zip` and put it into `outputs/`.
 
-Run time is not measured yet. A session may last 12 hours, and the notebook stops itself after 10.5 hours. All settings
+LightGBM tuning took 2.5 hours, GNN tuning and training under 30 minutes. A session may last 12 hours, and the notebook stops itself after 10.5 hours. All settings
 must be final before notebook 2 starts, because it opens the test set.
 
-### Step 2. Check the results before believing them
+### Step 2. Check the results before believing them: done on 2026-12-26
+One test opening, row counts agree with the source, 59.1% laundering in the tail, no sign of leakage.
+
 1. Unpack the ZIP to `outputs/hi_small`.
 2. `test_log.json` must show one first opening. "Continue after a stop" is fine. "Opened again" needs an explanation.
 3. In `quality_report.json`, compare the row count with the source, and read `laundering_share` for the days after
@@ -305,7 +311,7 @@ must be final before notebook 2 starts, because it opens the test set.
 4. Look at `tail_probe` in `results.json`. A large gain with the tail shows how strong the date trap is.
 5. If a score looks too good, search for leakage before writing anything.
 
-### Step 3. Publish the results
+### Step 3. Publish the results: done on 2026-12-26
 ```powershell
 .venv\Scripts\python scripts\fill_results.py outputs\hi_small\results.json
 .venv\Scripts\python run.py publish outputs\hi_small\export
