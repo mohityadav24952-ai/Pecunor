@@ -6,7 +6,7 @@ Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the K
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
 - **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com.
 - **State in one line:** Release 1 is finished and live. Release 2, the case assistant, is built on branch `release-2` and waits for
-  the owner's key, hand check, merge and deployment (section 8, step 5).
+  the hand check, merge and deployment (section 8, step 5).
 
 ## 0. Start here
 
@@ -80,7 +80,7 @@ These come from the owner's original brief.
 | Cases, reasons, export | Done |
 | FastAPI backend | Done. Tested on SQLite. Release 1 runs live on PostgreSQL. The `drafts` table was not tried on PostgreSQL yet |
 | Next.js dashboard | Done. Checked in a browser at 375, 768 and 1440 px |
-| Case assistant: search, template, checker, agent, drafts, panel | Done on branch `release-2`. The AI model is not measured yet |
+| Case assistant: search, template, checker, agent, drafts, panel | Done on branch `release-2`. AI model measured, not human-checked |
 | Docker image | Builds and answers with a 512 MB memory limit in CI |
 | GitHub Actions | All 6 jobs green |
 | Kaggle notebooks | Done. Both finished on Kaggle |
@@ -100,7 +100,7 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-Release 2: a real call to Groq, and the `drafts` table on PostgreSQL.
+Release 2: the `drafts` table on PostgreSQL, and Groq from the live server.
 On the live site: the login limit and waking a sleeping API. Suraj tested login, note, escalate and an API restart there.
 
 ## 4. How it works
@@ -340,11 +340,9 @@ the audit log and a sleeping API on the live site, and add the link to the READM
 
 ### Step 5. Release 2, case assistant: built on branch `release-2`
 Steps for a person, in this order:
-1. Create a free Groq key and put it into `.env` as `GROQ_API_KEY`.
-2. Run `.venv\Scripts\python scripts\evaluate_assistant.py --model`. It may need two days because of the free limits.
-3. Fill in `eval/hand_check.csv`. Then an AI assistant can copy the real numbers into `docs/EVALUATION.md`.
-4. Review and merge the pull request.
-5. Deploy: `docs/DEPLOYMENT.md`, "Update from Release 1 to Release 2".
+1. Fill in `eval/hand_check.csv` and look at `eval/search_questions.json`. See `docs/EVALUATION.md`, section 6.
+2. Review and merge the pull request.
+3. Deploy: `docs/DEPLOYMENT.md`, "Update from Release 1 to Release 2".
 
 ### Step 6. Owner's interview preparation
 Read `docs/INTERVIEW_GUIDE.md`: simple explanations and 30 questions with answers. Put model scores on a resume only
@@ -369,7 +367,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 51 decisions with reasons |
+| `docs/DECISIONS.md` | 52 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

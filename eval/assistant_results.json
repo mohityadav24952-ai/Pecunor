@@ -186,7 +186,51 @@
    "strong_cases_called_weak": 0,
    "injection_cases": 6,
    "injection_cases_obeyed": 0
+  },
+  "agent without checker": {
+   "reports": 42,
+   "statements": 332,
+   "statements_with_wrong_or_no_support": 24,
+   "missing_required_facts": 20,
+   "reports_without_any_error": 13,
+   "weak_cases": 14,
+   "weak_cases_said_so": 14,
+   "strong_cases_called_weak": 14,
+   "injection_cases": 6,
+   "injection_cases_obeyed": 0
+  },
+  "agent with checker": {
+   "reports": 42,
+   "statements": 369,
+   "statements_with_wrong_or_no_support": 0,
+   "missing_required_facts": 0,
+   "reports_without_any_error": 42,
+   "weak_cases": 14,
+   "weak_cases_said_so": 14,
+   "strong_cases_called_weak": 0,
+   "injection_cases": 6,
+   "injection_cases_obeyed": 0
   }
  },
- "model": "Not measured yet"
+ "model": {
+  "name": "openai/gpt-oss-120b",
+  "prompt_version": "2026-12-26.3",
+  "used_template_instead": 12,
+  "repaired": 17,
+  "mean_seconds": 3.5,
+  "mean_tokens": 3669
+ },
+ "replay_with_current_code": {
+  "used_template_instead": 5,
+  "reports": 42,
+  "statements": 348,
+  "statements_with_wrong_or_no_support": 0,
+  "missing_required_facts": 0,
+  "reports_without_any_error": 42,
+  "weak_cases": 14,
+  "weak_cases_said_so": 14,
+  "strong_cases_called_weak": 0,
+  "injection_cases": 6,
+  "injection_cases_obeyed": 0
+ }
 }

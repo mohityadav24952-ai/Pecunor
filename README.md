@@ -48,7 +48,8 @@ dates, counts and ids. A person approves, edits or rejects the draft. Without an
 
 - The agent has no write access, never decides guilt and says when evidence is weak.
 - The checker found 1,215 of 1,232 planted errors. All 17 misses were a wrong document section, which only a person can judge.
-- Quality of the AI drafts: Not measured yet. Nothing here is human-checked. Details: [evaluation](docs/EVALUATION.md).
+- Without the checker, 29 of 42 AI drafts had an error or a missing fact. With it, such drafts are repaired once or replaced by the template.
+- Nothing here is human-checked yet. Details: [evaluation](docs/EVALUATION.md).
 
 ## How it works
 ```mermaid

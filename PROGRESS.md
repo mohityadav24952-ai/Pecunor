@@ -18,10 +18,10 @@ assistant and the new design, is built on branch `release-2`. It is not merged a
 | 1. Plan and acceptance tests A16 to A30 | Done |
 | 2. Official sources, 27 notes, search | Done and measured |
 | 3. Template report and fact checker | Done. Works for all 60 cases without a key |
-| 4. LangGraph agent and safety | Done. Tested with a fake model only |
+| 4. LangGraph agent and safety | Done. Tested with a fake model and with the real one |
 | 5. Table `drafts` and routes | Done |
 | 6. New pages, tour and report panel | Done. Two rounds of screenshots and fixes |
-| 7. Evaluation | Template and checker measured. AI model: Not measured yet |
+| 7. Evaluation | Done: 42 reports with `openai/gpt-oss-120b`. Not human-checked |
 | 8. Documents, full tests, pull request | Done: https://github.com/mohityadav24952-ai/Pecunor/pull/1 |
 
 ## Acceptance tests
@@ -30,8 +30,8 @@ assistant and the new design, is built on branch `release-2`. It is not merged a
 |---|---|
 | A1 to A15 | Passed (Release 1) |
 | A16 to A20, A22 to A26 | Passed in automatic tests, with a fake model |
-| A21 injected notes | Passed with a fake model. With the real model: Not measured yet |
-| A27 evaluation | Open. The template part is done. The agent part needs the owner's key |
+| A21 injected notes | Passed with a fake model. With the real model, 0 of 6 injected notes were obeyed |
+| A27 evaluation | Passed: template, agent without and with checker. Raw answers are in `eval/` |
 | A28 memory under 512 MB | Passed in GitHub Actions on 2026-12-26: highest use 128 MB while it wrote 3 template drafts, run 51968999020 |
 | A29 panel in the browser | Passed: web tests and a local browser check with a fake model |
 | A30 page widths, keyboard, reduced motion | Passed in a local browser check: no sideways scroll at 375, 768 and 1440 px, text contrast AA |
@@ -49,19 +49,18 @@ Used like a first-time visitor on desktop and mobile:
 | The trail was cut off on mobile | It fits the screen |
 
 ## Not checked yet
-- A real Groq answer, and the `drafts` table on PostgreSQL.
+- The `drafts` table on PostgreSQL, and Groq from the live server.
 - Live site: the login limit and waking a sleeping API.
 - No real first-time visitor has tried the new pages.
 
 ## Blocked: only a person can do these
-1. Free Groq key in `.env`. 2. Hand-check sheet. 3. Merge. 4. Deploy. Details: `HANDOVER.md`, section 8, step 5.
-5. Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated. Then correct
+1. Hand-check sheet. 2. Merge. 3. Deploy. Details: `HANDOVER.md`, section 8, step 5.
+4. Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated. Then correct
    `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
 
 ## Exact next command
-After `GROQ_API_KEY` is in `.env`:
-```powershell
-.venv\Scripts\python scripts\evaluate_assistant.py --model
-```
+No command. A person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
+`docs/EVALUATION.md`.
+
 The Kaggle output is in `outputs\hi_small` on the laptop that made the first update. It is not in Git, so keep a copy of
 `pecunor_results.zip`.

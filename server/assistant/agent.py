@@ -129,7 +129,7 @@ def collect(case: CaseFile) -> dict[str, Any]:
     }
 
 
-def read_claims(text: str) -> list[Claim]:
+def read_claims(text: str, least: int = 1) -> list[Claim]:
     # Models like special hyphens and spaces. The checker must see the plain ones.
     text = re.sub(r"[\u2010-\u2015\u2212]", "-", re.sub(r"[\u00a0\u2000-\u200a\u202f]", " ", text))
     text = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", text)
@@ -137,7 +137,7 @@ def read_claims(text: str) -> list[Claim]:
         claims = TypeAdapter(list[Claim]).validate_python(json.loads(text)["claims"])
     except (ValueError, KeyError, TypeError, ValidationError):
         raise ModelError("The AI model gave an answer that cannot be read.") from None
-    if not 1 <= len(claims) <= MAX_CLAIMS:
+    if not least <= len(claims) <= MAX_CLAIMS:
         raise ModelError("The AI model gave a report with a wrong length.")
     return claims
 
@@ -165,7 +165,7 @@ def write_report(
         found = case.search_documents(case.question, 3) + case.search_documents("tell customer confidential", 1)
         return {"documents": list(dict.fromkeys([*found, "rbi-kyc:39"]))}
 
-    def ask(state: State, rules: str, extra: dict[str, Any]) -> State:
+    def ask(state: State, rules: str, extra: dict[str, Any], least: int = 1) -> State:
         assert model is not None
         notes = case.library.notes
         documents = [{"id": d, "section": notes[d]["section"], "text": notes[d]["note"]} for d in state["documents"]]
@@ -177,7 +177,7 @@ def write_report(
                 raise ModelError("The AI model took too long.")
             text, tokens = model.complete(rules, data, SCHEMA, min(left, 25.0))
             used |= {"tokens": state["tokens"] + tokens, "raw": [*state["raw"], text]}
-            return used | {"claims": read_claims(text)}
+            return used | {"claims": read_claims(text, least)}
         except ModelError as error:
             return used | {"stop": str(error)}
 
@@ -195,7 +195,8 @@ def write_report(
         errors = state["check"]["errors"]
         wrong = [{"claim": c.model_dump(), "errors": e} for c, e in zip(state["claims"], errors, strict=True) if e]
         good = [c for c, e in zip(state["claims"], errors, strict=True) if not e]
-        new = ask(state, RULES + REPAIR, {"wrong_claims": wrong, "missing": state["check"]["missing"]})
+        # An empty answer is fine here: a wrong sentence may simply be left out. The next check finds missing facts.
+        new = ask(state, RULES + REPAIR, {"wrong_claims": wrong, "missing": state["check"]["missing"]}, least=0)
         return new if new.get("stop") else new | {"claims": new["claims"] + good}
 
     def template_step(state: State) -> State:

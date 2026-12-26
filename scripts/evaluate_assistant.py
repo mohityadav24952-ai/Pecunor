@@ -169,6 +169,22 @@ def first_answer(raw: list[str]) -> list[Claim]:
         return []
 
 
+class Saved:
+    """Gives the saved answers again, so that a change in our own code can be measured without new model calls."""
+
+    def __init__(self, name: str, raw: list[str]) -> None:
+        self.name, self.raw = name, list(raw)
+
+    def complete(self, system: str, data: str, schema: dict, seconds: float) -> tuple[str, int]:
+        if not self.raw:
+            raise ModelError("There is no saved answer.")
+        return self.raw.pop(0), 0
+
+
+def replay(outputs: dict[str, dict], cases: dict[str, CaseFile]) -> dict[str, Report]:
+    return {k: write_report(cases[k], Saved(o["model"], o["raw"])) for k, o in outputs.items()}
+
+
 def hand_sheet(reports: dict[str, dict[str, list[Claim]]], cases: dict[str, CaseFile]) -> None:
     """A table for a person: does the evidence support the sentence? Code cannot answer this."""
     path = OUT / "hand_check.csv"
@@ -211,6 +227,7 @@ def main() -> None:
     if outputs:
         reports["agent without checker"] = {k: first_answer(o["raw"]) for k, o in outputs.items()}
         reports["agent with checker"] = {k: [Claim(**c) for c in o["claims"]] for k, o in outputs.items()}
+    again = replay(outputs, cases) if outputs else {}
     result = {
         "date": time.strftime("%Y-%m-%d"),
         "human_checked": False,
@@ -233,9 +250,18 @@ def main() -> None:
             "mean_seconds": round(sum(o["seconds"] for o in outputs.values()) / len(outputs), 1),
             "mean_tokens": round(sum(o["tokens"] for o in outputs.values()) / len(outputs)),
         }  # fmt: skip
+        result["replay_with_current_code"] = {
+            "used_template_instead": sum(r.origin == "template" for r in again.values()),
+            **measure({k: r.claims for k, r in again.items()}, cases),
+        }
     (OUT / "assistant_results.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
     hand_sheet(reports, cases)
-    print(json.dumps({k: result[k] for k in ("cases", "checker", "reports", "model")}, indent=1))
+    print(
+        json.dumps(
+            {k: result[k] for k in ("cases", "checker", "reports", "model", "replay_with_current_code") if k in result},
+            indent=1,
+        )
+    )
 
 
 if __name__ == "__main__":

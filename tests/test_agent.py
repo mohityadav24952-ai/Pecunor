@@ -177,3 +177,14 @@ def test_special_hyphens_and_spaces_become_plain() -> None:
     }
     text = json.dumps({"claims": [claim | {"case_totals": False}]}, ensure_ascii=False)
     assert read_claims(text)[0].text == "18 336 on 2022-09-09, safe"
+
+
+def test_repair_may_leave_a_wrong_sentence_out() -> None:
+    """Found in the first real evaluation: an empty repair was refused, although it was the right answer."""
+    good = template(small_case())
+    wrong = good[0].model_copy(update={"text": "The evidence in this case is weak.", "section": "limits"})
+    report = write_report(small_case(), FakeModel([*good, wrong], '{"claims": []}'))
+    assert report.origin == "model" and report.repaired and len(report.claims) == len(good)
+    # But an empty repair cannot hide a missing fact.
+    report = write_report(small_case(), FakeModel(good[1:], '{"claims": []}'))
+    assert report.origin == "template"

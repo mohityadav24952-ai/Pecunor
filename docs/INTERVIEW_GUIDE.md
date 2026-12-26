@@ -191,7 +191,7 @@ agent with it. Code can count wrong numbers. A person must judge the meaning.
 
 ### Fifteen questions about the assistant
 
-**31. Why does a report need AI at all?** Maybe it does not. The template already gives correct facts. AI can write more fluent text. The evaluation must show if that is worth the risk. Not measured yet.
+**31. Why does a report need AI at all?** Maybe it does not. The template already gives correct facts. AI can write more fluent text. On my measures the template is just as correct, so I cannot claim that AI is better. I would have to ask readers.
 
 **32. Why not train or fine-tune a language model?** I have no reports to learn from, and facts change with every case. Search and checks fit better.
 
@@ -199,7 +199,7 @@ agent with it. Code can count wrong numbers. A person must judge the meaning.
 
 **34. What can the checker not find?** Meaning. In my test it missed 17 of 42 wrong document sections, because similar sections share words. So a person reads each draft.
 
-**35. How good is the checker?** It found 1,215 of 1,232 planted errors. But code planted them in simple sentences. Real model errors can be harder.
+**35. How good is the checker?** It found 1,215 of 1,232 planted errors. But code planted them in simple sentences. On real drafts it stopped 29 of 42 that had an error or a missing fact. Nobody has yet checked by hand what it let through.
 
 **36. Why not let a second AI check the first?** It can make the same mistake, costs calls and gives no fixed answer. Code gives the same answer every time.
 
@@ -213,7 +213,7 @@ agent with it. Code can count wrong numbers. A person must judge the meaning.
 
 **41. How do you protect the free key?** It is only on the server. Drafts need a login, 3 a minute and 20 AI drafts a day, counted in the database.
 
-**42. When does it refuse?** With fewer than two flagged payments, or two without money passing through, the report must say that the evidence is weak. Code decides this, not the model.
+**42. When does it refuse?** With fewer than two flagged payments, or two without money passing through, the report must say that the evidence is weak. Code decides this, not the model. That was a good choice: without the checker the model called 14 of 28 strong cases weak.
 
 **43. Why is approval saved with a version?** So that it is clear which text a person approved. An edited draft is a new version and needs approval again.
 
