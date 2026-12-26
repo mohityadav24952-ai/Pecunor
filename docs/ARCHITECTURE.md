@@ -132,6 +132,9 @@ version, number of model calls, who created it, who decided and when. Old versio
 | POST /api/cases/{id}/drafts/{version}/edit | yes | Save a changed version. It is checked again and needs approval again |
 | POST /api/cases/{id}/drafts/{version}/decision | yes | approve or reject |
 
+**Website.** Pages show the built-in cases first (`components/useLive.ts`) and change to live data when the API answers. The report panel is
+`components/Assistant.tsx`. Example drafts for visitors are in `web/public/demo/drafts.json`, made by the template.
+
 **Limits.** At most 2 model calls, 45 seconds and one running draft at a time. 3 drafts a minute per user, 20 model drafts a day.
 
 ## Free hosting plan
