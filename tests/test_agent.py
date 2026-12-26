@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from server.assistant import agent
-from server.assistant.agent import write_report
+from server.assistant.agent import read_claims, write_report
 from server.assistant.facts import CaseFile
 from server.assistant.model import Groq, ModelError
 from server.assistant.report import Claim, template
@@ -166,3 +166,14 @@ def test_groq_errors_are_safe(handler, message: str, caplog) -> None:
     with caplog.at_level(logging.DEBUG), pytest.raises(ModelError, match=message) as error:
         groq(handler).complete("rules", "data", {}, 5)
     assert "secret-key-123" not in caplog.text + str(error.value)
+
+
+def test_special_hyphens_and_spaces_become_plain() -> None:
+    claim = {
+        "section": "limits",
+        "text": "18\u202f336 on 2022\u201109\u201109, sa\u200bfe",
+        "payments": ["P1"],
+        "documents": [],
+    }
+    text = json.dumps({"claims": [claim | {"case_totals": False}]}, ensure_ascii=False)
+    assert read_claims(text)[0].text == "18 336 on 2022-09-09, safe"

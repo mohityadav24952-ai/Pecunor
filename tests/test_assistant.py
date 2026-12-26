@@ -106,6 +106,25 @@ def test_missing_facts_are_found() -> None:
     assert any("flagged total" in m for m in check([c for c in claims if "adds up" not in c.text], case)["missing"])
 
 
+def test_strong_evidence_must_not_be_called_weak() -> None:
+    claim = Claim(section="limits", text=f"{WEAK}.", payments=[], documents=[], case_totals=True)
+    assert "not weak" in check_claim(claim, small_case())[0]
+    weak = CaseFile(next(c for c in CASES if c["flagged_count"] == 1), LIBRARY)
+    assert check_claim(claim, weak) == []
+
+
+def test_flagged_part_of_all_payments() -> None:
+    """A sentence form that the real model likes. The number must be the flagged count, not another count."""
+    case = CaseFile(next(c for c in CASES if c["id"] == "PC-0060"), LIBRARY)
+
+    def errors(n: int) -> list[str]:
+        text = f"The case has 10 payments in total, of which {n} are flagged."
+        return check_claim(Claim(section="what_happened", text=text, payments=[], documents=[], case_totals=True), case)
+
+    assert errors(6) == []
+    assert errors(5) and errors(10)
+
+
 def test_weak_evidence_must_be_said() -> None:
     weak = CaseFile(next(c for c in CASES if c["flagged_count"] == 1), LIBRARY)
     assert weak.weak and not small_case().weak

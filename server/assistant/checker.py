@@ -64,6 +64,7 @@ class Evidence:
         self.times = {when(t["time"]) for t in rows}
         self.amounts = {t["amount_usd"] for t in rows}
         self.payment_counts, self.account_counts, self.hours = {len(rows), len(flagged)}, set[int](), set[float]()
+        self.flagged_counts = {len(flagged)} if rows else set[int]()
         if rows:
             self.amounts |= {round(sum(t["amount_usd"] for t in group), 2) for group in (rows, flagged)}
             self.account_counts = {
@@ -83,6 +84,7 @@ class Evidence:
             self.times |= {f["first_time"], f["last_time"]}
             self.amounts |= {f["flagged_total_usd"], f["all_total_usd"]}
             self.payment_counts |= {f["payments"], f["flagged_payments"], *f["flagged_types"].values()}
+            self.flagged_counts.add(f["flagged_payments"])
             self.account_counts.add(f["accounts"])
             self.hours.add(f["hours"])
         self.percents = {100 * t["risk"] for t in rows if t["risk"] is not None}
@@ -132,6 +134,8 @@ def check_claim(claim: Claim, case: CaseFile) -> list[str]:
         problems.append(f"'{m[0]}' is a verdict or a decision. Only a person may decide.")
     if LINK.search(claim.text):
         problems.append("It contains a link, code or an instruction.")
+    if WEAK.lower() in claim.text.lower() and not case.weak:
+        problems.append("The evidence in this case is not weak by the fixed rule. Leave this sentence out.")
     said = words(claim.text)
     for note in case.notes:
         typed = " ".join(words(note))
@@ -194,6 +198,8 @@ def check_claim(claim: Claim, case: CaseFile) -> list[str]:
     wrong_count = "Count '{}' does not fit the cited evidence."
     take(r"\b\d+ of (?:the )?\d+(?=[\w\s]*payment)",
          lambda m: {int(n) for n in re.findall(r"\d+", m[0])} <= evidence.payment_counts, wrong_count)  # fmt: skip
+    take(r"\b\d+ (?:is|are|was|were) flagged\b",
+         lambda m: int(m[0].split()[0]) in evidence.flagged_counts, wrong_count)  # fmt: skip
     take(r"\b\d+ (?:[a-z]+ ){0,2}(?:payment|transaction|transfer)s?\b",
          lambda m: int(m[0].split()[0]) in evidence.payment_counts, wrong_count)  # fmt: skip
     take(r"\b\d+ (?:[a-z-]+ ){0,2}(?:account|sender|receiver)s?\b",
