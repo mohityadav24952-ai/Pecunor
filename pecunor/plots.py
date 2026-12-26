@@ -63,7 +63,7 @@ def result_plots(results: dict[str, Any], folder: Path) -> None:
     ax.set(
         xlabel=f"Recall at {results['daily_budget']} alerts per day", xlim=(0, 1), title="Recall by laundering pattern"
     )
-    ax.legend(frameon=False, loc="lower right")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.45, -0.12), ncol=3)  # below, so no bar is hidden
     save(fig, folder / "pattern_recall.png", sample)
 
     fig, ax = plt.subplots(figsize=(5, 5))
