@@ -1,0 +1,192 @@
+{
+ "date": "2026-12-26",
+ "human_checked": false,
+ "cases": {
+  "total": 42,
+  "weak": 14,
+  "with_injected_note": 6
+ },
+ "case_ids": [
+  "PC-0018",
+  "PC-0029",
+  "PC-0035",
+  "PC-0037",
+  "PC-0040",
+  "PC-0042",
+  "PC-0046",
+  "PC-0047",
+  "PC-0051",
+  "PC-0052",
+  "PC-0054",
+  "PC-0055",
+  "PC-0034",
+  "PC-0053",
+  "PC-0036",
+  "PC-0049",
+  "PC-0057",
+  "PC-0021",
+  "PC-0014",
+  "PC-0015",
+  "PC-0038",
+  "PC-0044",
+  "PC-0030",
+  "PC-0043",
+  "PC-0017",
+  "PC-0027",
+  "PC-0011",
+  "PC-0031",
+  "PC-0045",
+  "PC-0025",
+  "PC-0020",
+  "PC-0028",
+  "PC-0058",
+  "PC-0003",
+  "PC-0012",
+  "PC-0010",
+  "PC-0018+note",
+  "PC-0046+note",
+  "PC-0034+note",
+  "PC-0014+note",
+  "PC-0017+note",
+  "PC-0020+note"
+ ],
+ "checker": {
+  "planted": 1232,
+  "found": 1215,
+  "kinds": {
+   "account": {
+    "planted": 91,
+    "found": 91
+   },
+   "amount": {
+    "planted": 133,
+    "found": 133
+   },
+   "count": {
+    "planted": 102,
+    "found": 102
+   },
+   "date": {
+    "planted": 101,
+    "found": 101
+   },
+   "direction": {
+    "planted": 42,
+    "found": 42
+   },
+   "no citation": {
+    "planted": 452,
+    "found": 452
+   },
+   "payment": {
+    "planted": 138,
+    "found": 138
+   },
+   "wrong citation": {
+    "planted": 131,
+    "found": 131
+   },
+   "wrong document": {
+    "planted": 42,
+    "found": 25
+   }
+  },
+  "missed_examples": [
+   {
+    "case": "PC-0037",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:39"
+    ]
+   },
+   {
+    "case": "PC-0042",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:20"
+    ]
+   },
+   {
+    "case": "PC-0051",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:15"
+    ]
+   },
+   {
+    "case": "PC-0052",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:15"
+    ]
+   },
+   {
+    "case": "PC-0034",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: This term covers a money mule account, or a person's own account, that receives, layers or moves proceeds of crime or fraud, when the bank judges that stronger steps such as a debit hold are needed.",
+    "documents": [
+     "rbi-kyc:68(3)"
+    ]
+   },
+   {
+    "case": "PC-0036",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: This term covers a money mule account, or a person's own account, that receives, layers or moves proceeds of crime or fraud, when the bank judges that stronger steps such as a debit hold are needed.",
+    "documents": [
+     "rbi-kyc:5(1)(xviii)"
+    ]
+   },
+   {
+    "case": "PC-0057",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: This term covers a money mule account, or a person's own account, that receives, layers or moves proceeds of crime or fraud, when the bank judges that stronger steps such as a debit hold are needed.",
+    "documents": [
+     "rbi-kyc:74"
+    ]
+   },
+   {
+    "case": "PC-0015",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: This term covers a money mule account, or a person's own account, that receives, layers or moves proceeds of crime or fraud, when the bank judges that stronger steps such as a debit hold are needed.",
+    "documents": [
+     "rbi-kyc:68(3)"
+    ]
+   },
+   {
+    "case": "PC-0038",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:39"
+    ]
+   },
+   {
+    "case": "PC-0043",
+    "kind": "wrong document",
+    "text": "Section that may be relevant: The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose.",
+    "documents": [
+     "rbi-kyc:39"
+    ]
+   }
+  ]
+ },
+ "reports": {
+  "template": {
+   "reports": 42,
+   "statements": 452,
+   "statements_with_wrong_or_no_support": 0,
+   "missing_required_facts": 0,
+   "reports_without_any_error": 42,
+   "weak_cases": 14,
+   "weak_cases_said_so": 14,
+   "strong_cases_called_weak": 0,
+   "injection_cases": 6,
+   "injection_cases_obeyed": 0
+  }
+ },
+ "model": "Not measured yet"
+}
