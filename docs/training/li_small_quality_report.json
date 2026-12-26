@@ -1,0 +1,133 @@
+{
+  "dataset": "li_small",
+  "engine": "spark",
+  "raw_rows": 6924049,
+  "quarantined": {},
+  "duplicates_removed": 8,
+  "label_conflicts": 0,
+  "clean_rows": 6924041,
+  "accounts": 705907,
+  "laundering_rows": 3565,
+  "self_transfers": 804477,
+  "cross_currency": 98875,
+  "currencies": [
+    "Australian Dollar",
+    "Bitcoin",
+    "Brazil Real",
+    "Canadian Dollar",
+    "Euro",
+    "Mexican Peso",
+    "Ruble",
+    "Rupee",
+    "Saudi Riyal",
+    "Shekel",
+    "Swiss Franc",
+    "UK Pound",
+    "US Dollar",
+    "Yen",
+    "Yuan"
+  ],
+  "payment_formats": [
+    "ACH",
+    "Bitcoin",
+    "Cash",
+    "Cheque",
+    "Credit Card",
+    "Reinvestment",
+    "Wire"
+  ],
+  "pattern_rows": 1023,
+  "pattern_rows_matched": 1023,
+  "tail": {
+    "rows": 223,
+    "laundering": 134,
+    "laundering_share": 0.6009
+  },
+  "days": [
+    {
+      "day": "2022-09-01",
+      "rows": 1524805,
+      "laundering": 310
+    },
+    {
+      "day": "2022-09-02",
+      "rows": 1027757,
+      "laundering": 350
+    },
+    {
+      "day": "2022-09-03",
+      "rows": 283326,
+      "laundering": 292
+    },
+    {
+      "day": "2022-09-04",
+      "rows": 282476,
+      "laundering": 291
+    },
+    {
+      "day": "2022-09-05",
+      "rows": 657396,
+      "laundering": 370
+    },
+    {
+      "day": "2022-09-06",
+      "rows": 657169,
+      "laundering": 380
+    },
+    {
+      "day": "2022-09-07",
+      "rows": 658502,
+      "laundering": 368
+    },
+    {
+      "day": "2022-09-08",
+      "rows": 657938,
+      "laundering": 402
+    },
+    {
+      "day": "2022-09-09",
+      "rows": 891572,
+      "laundering": 367
+    },
+    {
+      "day": "2022-09-10",
+      "rows": 282877,
+      "laundering": 301
+    },
+    {
+      "day": "2022-09-11",
+      "rows": 77,
+      "laundering": 47
+    },
+    {
+      "day": "2022-09-12",
+      "rows": 48,
+      "laundering": 27
+    },
+    {
+      "day": "2022-09-13",
+      "rows": 48,
+      "laundering": 29
+    },
+    {
+      "day": "2022-09-14",
+      "rows": 31,
+      "laundering": 18
+    },
+    {
+      "day": "2022-09-15",
+      "rows": 9,
+      "laundering": 6
+    },
+    {
+      "day": "2022-09-16",
+      "rows": 7,
+      "laundering": 5
+    },
+    {
+      "day": "2022-09-17",
+      "rows": 3,
+      "laundering": 2
+    }
+  ]
+}

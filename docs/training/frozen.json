@@ -1,0 +1,135 @@
+{
+  "models": {
+    "rules_s1": {
+      "threshold": 2.005171872675419,
+      "slope": 2.0627439366693383,
+      "intercept": -7.078343293563795,
+      "is_probability": false,
+      "val_pr_auc": 0.009779075448612763,
+      "val_f1": 0.05934242181234963
+    },
+    "logistic_s1": {
+      "threshold": 0.9988249772140099,
+      "slope": 0.5953030758481376,
+      "intercept": -6.945281712960515,
+      "is_probability": true,
+      "val_pr_auc": 0.02562672042091025,
+      "val_f1": 0.06926658905704307
+    },
+    "lgbm_tabular_s1": {
+      "threshold": 0.3197018811820537,
+      "slope": 1.0726944453590062,
+      "intercept": -0.1327482308044634,
+      "is_probability": true,
+      "val_pr_auc": 0.3410459336543411,
+      "val_f1": 0.4126984126984127
+    },
+    "lgbm_tabular_s2": {
+      "threshold": 0.31727743575228395,
+      "slope": 1.0740617677048565,
+      "intercept": -0.1331830996012533,
+      "is_probability": true,
+      "val_pr_auc": 0.3443282260148683,
+      "val_f1": 0.4140762463343108
+    },
+    "lgbm_tabular_s3": {
+      "threshold": 0.3416048618439988,
+      "slope": 0.9930370057201023,
+      "intercept": -0.48117649164402143,
+      "is_probability": true,
+      "val_pr_auc": 0.3457253880414534,
+      "val_f1": 0.40963855421686746
+    },
+    "lgbm_graph_s1": {
+      "threshold": 0.26413440093772944,
+      "slope": 1.0420489543999953,
+      "intercept": -0.09196193488780074,
+      "is_probability": true,
+      "val_pr_auc": 0.5480271034119379,
+      "val_f1": 0.5807580174927114
+    },
+    "lgbm_graph_s2": {
+      "threshold": 0.27807698168569495,
+      "slope": 1.0495030270834214,
+      "intercept": -0.09711398360308114,
+      "is_probability": true,
+      "val_pr_auc": 0.5442198028779542,
+      "val_f1": 0.5715955581531268
+    },
+    "lgbm_graph_s3": {
+      "threshold": 0.265696530360925,
+      "slope": 1.041331307089758,
+      "intercept": -0.08961715093286428,
+      "is_probability": true,
+      "val_pr_auc": 0.543635433626356,
+      "val_f1": 0.577960140679953
+    },
+    "gnn_s1": {
+      "threshold": 0.8303167819976807,
+      "slope": 1.4766229289829202,
+      "intercept": -3.3367830328895773,
+      "is_probability": true,
+      "val_pr_auc": 0.5365090156745939,
+      "val_f1": 0.5741399762752076
+    },
+    "gnn_s2": {
+      "threshold": 0.9264784455299377,
+      "slope": 1.1944699233005533,
+      "intercept": -3.79094161486879,
+      "is_probability": true,
+      "val_pr_auc": 0.5430347010892491,
+      "val_f1": 0.5691842900302115
+    },
+    "gnn_s3": {
+      "threshold": 0.8945000171661377,
+      "slope": 1.234049595378069,
+      "intercept": -3.7966272735950533,
+      "is_probability": true,
+      "val_pr_auc": 0.5423818979380776,
+      "val_f1": 0.5709342560553633
+    },
+    "without_history_s1": {
+      "threshold": 0.22022670133233774,
+      "slope": 1.0329435054455316,
+      "intercept": -0.08591719489831876,
+      "is_probability": true,
+      "val_pr_auc": 0.5156033757525286,
+      "val_f1": 0.536036036036036
+    },
+    "without_fan_s1": {
+      "threshold": 0.26322841466323776,
+      "slope": 1.0351756664318663,
+      "intercept": -0.10332624342587937,
+      "is_probability": true,
+      "val_pr_auc": 0.4331253728271972,
+      "val_f1": 0.4793577981651377
+    },
+    "without_flow_s1": {
+      "threshold": 0.2956365855940409,
+      "slope": 1.0267870784287374,
+      "intercept": -0.09169577231521928,
+      "is_probability": true,
+      "val_pr_auc": 0.500112103875778,
+      "val_f1": 0.5366748166259169
+    },
+    "without_cycle_s1": {
+      "threshold": 0.24017553438810313,
+      "slope": 1.041949947514826,
+      "intercept": -0.09103043117133003,
+      "is_probability": true,
+      "val_pr_auc": 0.5464548535516978,
+      "val_f1": 0.5764439411098528
+    },
+    "without_neighbour_s1": {
+      "threshold": 0.22673153972959217,
+      "slope": 1.0394019673438128,
+      "intercept": -0.08910514885865424,
+      "is_probability": true,
+      "val_pr_auc": 0.5432650173544032,
+      "val_f1": 0.5660167130919219
+    }
+  },
+  "served_model": "lgbm_graph",
+  "served_seed": 1,
+  "best_on_validation": "lgbm_graph"
+}
