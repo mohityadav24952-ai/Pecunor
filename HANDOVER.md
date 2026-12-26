@@ -4,14 +4,14 @@ This file lets a new person, or a new AI coding assistant, continue the project 
 Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the Kaggle results.
 
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
-- **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com. Login there is not checked yet.
-- **State in one line:** Release 1 is finished and the real results are published. Next are the live checks (section 8, step 4).
+- **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com.
+- **State in one line:** Release 1 is finished and the real results are published. Next is Release 2 (section 8, step 5), when the owner asks.
   Release 2 is not started.
 
 ## 0. Start here
 
 If you are an AI assistant, read in this order: this file, `PROGRESS.md`, `BLUEPRINT.md`, `docs/ARCHITECTURE.md`,
-`docs/DECISIONS.md`. Then run section 5 to prove that the code works on your machine. Then do section 8, step 4.
+`docs/DECISIONS.md`. Then run section 5 to prove that the code works on your machine. Then read section 8, step 5.
 
 A first message that the new person can paste:
 
@@ -99,8 +99,7 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-The live site with a login. After the last
-visual redesign, login was not clicked through again against a live API. The web tests cover it.
+On the live site: the login limit and waking a sleeping API. Suraj tested login, note, escalate and an API restart there.
 
 ## 4. How it works
 
@@ -326,7 +325,7 @@ Then by hand:
 
 After this, `cases.json` holds a few changed IBM rows. The code adds the credit and licence notice. Keep it.
 
-### Step 4. Deploy (a person must do this)
+### Step 4. Deploy: done on 2026-12-26
 Follow `docs/DEPLOYMENT.md`: Neon for the database, Render for the API, Vercel for the dashboard with root folder `web`.
 **If a site asks for a card, stop.** The dashboard also works alone with demo cases. Then test login, a note, escalate,
 the audit log and a sleeping API on the live site, and add the link to the README.

@@ -3,6 +3,9 @@
 Pecunor scores bank transactions, groups suspicious ones into cases, shows the money trail and explains why each payment
 was flagged. A human investigator makes the decision.
 
+**Live demo:** https://pecunor.vercel.app. The free API sleeps when nobody uses it. Until it wakes, the dashboard shows
+saved demo cases.
+
 > **All data is synthetic.** This is a student portfolio project. It uses no real bank data, has no real users and does
 > not claim legal compliance.
 
