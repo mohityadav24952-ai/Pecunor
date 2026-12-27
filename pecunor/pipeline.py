@@ -6,6 +6,7 @@
 import json
 import re
 import shutil
+import time
 from pathlib import Path
 from typing import Any
 
@@ -82,6 +83,17 @@ def write_patterns(con: duckdb.DuckDBPyConnection, cfg: Config) -> None:
     """)
 
 
+def rename(source: Path, target: Path) -> None:
+    """On Windows, a virus scanner can hold new files for a moment. Then the rename must wait."""
+    for _ in range(40):
+        try:
+            source.rename(target)
+            return
+        except PermissionError:
+            time.sleep(0.25)
+    source.rename(target)
+
+
 def run_duckdb(cfg: Config) -> dict[str, Any]:
     """Run the whole pipeline with DuckDB and return the quality report."""
     cfg.work_dir.mkdir(parents=True, exist_ok=True)
@@ -121,7 +133,7 @@ def run_duckdb(cfg: Config) -> dict[str, Any]:
     )
     # Swap only after a full write, so a crash never leaves half a dataset.
     shutil.rmtree(cfg.clean_dir, ignore_errors=True)
-    staging.rename(cfg.clean_dir)
+    rename(staging, cfg.clean_dir)
     write_patterns(con, cfg)
     return write_report(cfg, "duckdb", raw_rows, rejected, conflicts)
 

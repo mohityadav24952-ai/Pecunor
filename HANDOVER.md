@@ -5,8 +5,8 @@ Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the K
 
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
 - **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com.
-- **State in one line:** Release 1 is finished and the real results are published. Next is Release 2 (section 8, step 5), when the owner asks.
-  Release 2 is not started.
+- **State in one line:** Release 1 is finished and live. Release 2, the case assistant, is built on branch `release-2` and waits for
+  the hand check, merge and deployment (section 8, step 5).
 
 ## 0. Start here
 
@@ -78,8 +78,9 @@ These come from the owner's original brief.
 | 35 past-only features and leakage tests | Done |
 | Five models, tuning, ablations, evaluation, MLflow tracking | Done. Run on HI-Small and LI-Small |
 | Cases, reasons, export | Done |
-| FastAPI backend | Done. Tested on SQLite. Not yet run on PostgreSQL |
-| Next.js dashboard | Done. Checked in a browser on desktop and mobile |
+| FastAPI backend | Done. Tested on SQLite. Release 1 runs live on PostgreSQL. The `drafts` table was not tried on PostgreSQL yet |
+| Next.js dashboard | Done. Checked in a browser at 375, 768 and 1440 px |
+| Case assistant: search, template, checker, agent, drafts, panel | Done on branch `release-2`. AI model measured, not human-checked |
 | Docker image | Builds and answers with a 512 MB memory limit in CI |
 | GitHub Actions | All 6 jobs green |
 | Kaggle notebooks | Done. Both finished on Kaggle |
@@ -99,6 +100,7 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
+Release 2: the `drafts` table on PostgreSQL, and Groq from the live server.
 On the live site: the login limit and waking a sleeping API. Suraj tested login, note, escalate and an API restart there.
 
 ## 4. How it works
@@ -187,18 +189,20 @@ plain English by `pecunor/reasons.py`. They explain the model, not the crime.
 | POST /api/login | no | Token for 60 minutes |
 | POST /api/cases/{id}/actions | yes | open, escalate, dismiss |
 | POST /api/cases/{id}/notes | yes | Add a note |
+| GET, POST /api/cases/{id}/drafts | POST only | List versions, write a draft |
+| POST /api/cases/{id}/drafts/{version}/edit, /decision | yes | Edit, approve, reject |
 
-- Tables: `cases`, `case_transactions`, `notes`, `audit_log`. The app only adds rows to the audit log.
+- Tables: `cases`, `case_transactions`, `notes`, `audit_log`, `drafts`. The app only adds rows to the audit log.
 - Allowed changes: new, escalated or dismissed to open; open to escalated or dismissed.
 - Limits: 120 requests and 5 logins per minute per address, 30 logins per minute for everybody together.
 - The server must never import PyTorch or Spark. A test checks this.
 - Cases are loaded only into an **empty** database, so that investigator work is never lost.
 
 ### 4.9 Dashboard (`web/`)
-Static Next.js export. Pages: Cases, Case, Model results, How it works.
+Static Next.js export. Pages: Cases, Tour, Case, Model results, How it works.
 - The first page replays the money trail of the highest-risk case. Clicking a payment shows only the payments that can
   belong to the same journey in time.
-- If the API does not answer, the dashboard shows `web/public/demo` and switches actions off.
+- The pages show `web/public/demo` first and change to live data when the API answers. Without live data, actions are off.
 - Look: dark ink stage at the top, light page below, font Hanken Grotesk. Red means flagged money. Keep the synthetic-data
   notice, keyboard focus, mobile layout and reduced-motion support.
 - The product name in the interface is in one place: `web/lib/brand.ts`.
@@ -214,6 +218,7 @@ Static Next.js export. Pages: Cases, Case, Model results, How it works.
 | `INVESTIGATOR_USERNAME` | API | Default `investigator` |
 | `INVESTIGATOR_PASSWORD_HASH` | API | Create: `run.py hash-password` |
 | `ALLOWED_ORIGINS` | API | Dashboard address |
+| `GROQ_API_KEY` | API | Optional. Empty means template reports |
 | `NEXT_PUBLIC_API_URL` | Dashboard | API address |
 
 ## 5. Set up and run
@@ -261,7 +266,9 @@ Not in Git, so you must create them again: `.venv`, `data/`, `outputs/`, `build/
 | `pecunor/evaluate.py`, `metrics.py` | Final test, bootstrap, tail probe, robustness |
 | `pecunor/cases.py`, `reasons.py` | Cases, reasons, export |
 | `pecunor/cli.py` | Stages: data, analysis, tabular, gnn, test, robustness, export, all |
-| `server/` | API, database, security, settings |
+| `server/` | API, database, security, settings, drafts |
+| `server/assistant/` | Notes on official documents, search, facts, template, fact checker, model, agent |
+| `scripts/evaluate_search.py`, `evaluate_assistant.py`, `eval/` | Evaluation of the assistant |
 | `web/app`, `web/components`, `web/lib` | Pages, parts, helpers |
 | `scripts/make_notebooks.py` | Creates the notebooks. **Edit this file, not the notebooks** |
 | `scripts/rehearse_notebooks.py` | Runs both notebooks on fake data |
@@ -280,6 +287,7 @@ Not in Git, so you must create them again: `.venv`, `data/`, `outputs/`, `build/
 - **New cases do not appear?** The database is not empty. Locally, delete `pecunor.db`. This also deletes notes.
 - **Port 8000 blocked on Windows.** Windows can reserve this port, and the API then stops with `winerror 10013`. The dashboard
   still opens, but shows demo cases. Check with `netsh interface ipv4 show excludedportrange protocol=tcp`.
+- **Changed a prompt?** Change `PROMPT_VERSION` in `server/assistant/agent.py` too. The saved model answers belong to one version.
 - **Old name.** The project was called MuleTrace until 2026-12-24. The owner's local folder is still `C:\MuleTrace`.
 
 ## 8. What to do next, in order
@@ -330,27 +338,11 @@ Follow `docs/DEPLOYMENT.md`: Neon for the database, Render for the API, Vercel f
 **If a site asks for a card, stop.** The dashboard also works alone with demo cases. Then test login, a note, escalate,
 the audit log and a sleeping API on the live site, and add the link to the README.
 
-### Step 5. Release 2: case assistant (only after A14 and A15 pass)
-What the owner requires:
-- Hybrid search over a small set of official Indian anti-money-laundering documents, such as RBI KYC directions and
-  FIU-IND guidance. Check the current version, save source and date, and check the reuse terms.
-- A LangGraph agent with **read-only** tools. It collects case facts and drafts a case report.
-- Every factual claim cites a transaction or a document section. Code checks amounts, dates and account ids against the
-  database.
-- The agent never decides guilt, never files a report and never changes a case. A human approves the draft.
-- Free Groq or Gemini key, with a template fallback that needs no key.
-- Notes and documents are untrusted text. Test prompt injection.
-- Evaluate on at least 30 cases: correct citations, unsupported claims, missing facts, and refusal when evidence is weak.
-  Tell the owner which labels must be checked by hand.
-
-A suggested order. **This is a proposal, nothing is decided:**
-1. Research the documents and current free limits. Add A16 and later acceptance tests to `BLUEPRINT.md`.
-2. Build the search index offline and store it as a small file. The free server has only 512 MB.
-3. Write the read-only tools: case facts, payment lookup, document search.
-4. Write the template report and the fact checker first. They work without any key.
-5. Add the LangGraph agent. Reject a draft when the checker finds a wrong or uncited fact.
-6. Add one endpoint and one panel on the Case page, with a clear "Draft, needs human approval" label.
-7. Build the 30-case evaluation and report the real numbers.
+### Step 5. Release 2, case assistant: built on branch `release-2`
+Steps for a person, in this order:
+1. Fill in `eval/hand_check.csv` and look at `eval/search_questions.json`. See `docs/EVALUATION.md`, section 6.
+2. Review and merge the pull request.
+3. Deploy: `docs/DEPLOYMENT.md`, "Update from Release 1 to Release 2".
 
 ### Step 6. Owner's interview preparation
 Read `docs/INTERVIEW_GUIDE.md`: simple explanations and 30 questions with answers. Put model scores on a resume only
@@ -375,11 +367,12 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 35 decisions with reasons |
+| `docs/DECISIONS.md` | 52 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |
-| `docs/INTERVIEW_GUIDE.md` | Explanations and 30 questions |
+| `docs/INTERVIEW_GUIDE.md` | Explanations and 45 questions |
+| `docs/EVALUATION.md`, `docs/SOURCES.md` | How the assistant was measured, and its official sources |
 | `docs/TRAINING_LOG.md`, `docs/TRAINING_REPORT.md` (and PDF) | Every training run, and the final report. Proof files: `docs/training/` |
 
 ## 11. Before you finish a work session

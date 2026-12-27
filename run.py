@@ -71,6 +71,7 @@ def publish(folder: str) -> None:
         shutil.copyfile(source / name, ROOT / "server/data" / name)
     for name in ("cases.json", "results.json"):
         shutil.copyfile(source / name, ROOT / "web/public/demo" / name)
+    run(PYTHON, "scripts/build_example_drafts.py")
     print("Copied to server/data and web/public/demo. Delete pecunor.db to load the new cases locally.")
 
 

@@ -8,7 +8,7 @@ from conftest import make_data
 
 from pecunor.features import ALL_FEATURES, GROUPS, build_features
 from pecunor.history import build_ledger
-from pecunor.reasons import TEXT, explain
+from pecunor.reasons import TEXT, clearer, explain
 from pecunor.sampler import PastSampler
 
 
@@ -75,7 +75,7 @@ def test_every_feature_has_a_reason_text() -> None:
     assert set(TEXT) == set(ALL_FEATURES) == {n for names in GROUPS.values() for n in names}
     reasons = explain(["src_pass_ratio", "src_minutes_since_in", "log_amount"], [0.98, math.nan, 3.0], [2.0, 1.0, -1.0])
     assert [r["text"] for r in reasons] == [
-        "Payment is 98% of what the sender received in 24 h",
+        "This payment equals 98% of the money the sender received in the previous 24 hours",
         "Sender has no earlier incoming payment",
     ]
     reasons = explain(["payment_format", "same_bank", "pay_currency"], [1.0, 0.0, 0.0], [3.0, 2.0, 1.0])
@@ -84,3 +84,15 @@ def test_every_feature_has_a_reason_text() -> None:
         "The accounts are at different banks",
         "Currency paid is unknown",
     ]
+
+
+def test_old_saved_reasons_become_clearer_and_keep_their_meaning() -> None:
+    # The feature counts payments in one direction only, so the sentence must not say "each other".
+    old = "These two accounts had 0 payments in 72 h"
+    assert clearer(old) == "The sender had not paid this receiver in the previous 72 hours"
+    assert clearer("These two accounts had 3 payments in 72 h").endswith(
+        "this receiver 3 times in the previous 72 hours"
+    )
+    assert clearer("Receiver was paid by 11 different accounts in 72 h").endswith("accounts in the previous 72 hours")
+    assert clearer("Receiver was last paid 5.6 h earlier") == "Receiver was last paid 5.6 hours earlier"
+    assert clearer(clearer(old)) == clearer(old)

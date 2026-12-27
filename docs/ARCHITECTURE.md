@@ -88,6 +88,55 @@ erDiagram
 | POST /api/cases/{id}/actions | yes | open, escalate, dismiss |
 | POST /api/cases/{id}/notes | yes | Add a note |
 
+## Release 2: case assistant
+
+```mermaid
+flowchart LR
+  A[Collect facts] --> B[Search documents] --> W{Key and daily<br/>quota left?}
+  W -- no --> T[Template report]
+  W -- yes --> C[Write draft] --> D[Check facts]
+  D -- all correct --> E[Draft]
+  D -- first failure --> R[Repair once] --> D
+  D -- second failure --> T
+  C -. timeout, limit, bad output .-> T
+  T --> E
+  E --> S[(Server saves it)] --> H[Human approves, edits or rejects]
+```
+
+**Facts.** `server/assistant/facts.py` reads one case and gives four read-only tools: case facts, payment lookup, account activity
+inside the case, and document search. The agent never gets a database session, so it cannot write.
+
+**Claims.** A report is a list of claims. Each claim has a section, one or two sentences, and its citations: payments, documents or
+the case totals. The browser shows the citations as small links.
+
+**Fact checker.** `server/assistant/checker.py` is plain code. For each claim it finds every amount, date, count, percentage, payment
+id and account id in the text and looks for it in the **cited** evidence. A number that it cannot explain is an error. It also
+checks who paid whom, blocks verdicts such as "is guilty" or "is safe", and lists required facts that are missing. For document
+claims it checks the section, the numbers and shared words. It cannot prove that a paraphrase has the right meaning, so a
+person must read it.
+
+**Weak evidence.** Code decides this, not the model: fewer than two flagged payments, or two flagged payments with no money passing through
+an account. The report must then say that the evidence is weak.
+
+**Search.** `documents.json` holds short notes in our own words, one per section of an official document. Keyword search is BM25.
+Meaning search compares averages of word vectors from a small table that was made offline. Both rankings are joined with
+reciprocal rank fusion.
+
+**Table `drafts`.** One row per version: case, version, state (`draft`, `approved`, `rejected`, `replaced`), origin, content, model, prompt
+version, number of model calls, who created it, who decided and when. Old versions stay.
+
+| Method and path | Login | Purpose |
+|---|---|---|
+| GET /api/cases/{id}/drafts | no | All versions, newest first |
+| POST /api/cases/{id}/drafts | yes | Write a draft. Sends progress lines, then the draft |
+| POST /api/cases/{id}/drafts/{version}/edit | yes | Save a changed version. It is checked again and needs approval again |
+| POST /api/cases/{id}/drafts/{version}/decision | yes | approve or reject |
+
+**Website.** Pages show the built-in cases first (`components/useLive.ts`) and change to live data when the API answers. The report panel is
+`components/Assistant.tsx`. Example drafts for visitors are in `web/public/demo/drafts.json`, made by the template.
+
+**Limits.** At most 2 model calls, 45 seconds and one running draft at a time. 3 drafts a minute per user, 20 model drafts a day.
+
 ## Free hosting plan
 Dashboard on Vercel Hobby, API on a Render free web service (512 MB), PostgreSQL on Neon. Hugging Face Docker Spaces now
 need a paid plan, so they are not used. When the API sleeps, the dashboard shows its built-in demo cases and says so.

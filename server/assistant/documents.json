@@ -1,0 +1,220 @@
+{
+ "about": "Short notes in our own words. They are not the official text. Open the link for the exact wording.",
+ "sources": [
+  {
+   "id": "rbi-kyc",
+   "title": "RBI (Commercial Banks - Know Your Customer) Directions, 2025",
+   "publisher": "Reserve Bank of India",
+   "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13141",
+   "version": "Updated as on 27 November 2026",
+   "accessed": "2026-12-26"
+  },
+  {
+   "id": "pml-rules",
+   "title": "Prevention of Money-laundering (Maintenance of Records) Rules, 2005",
+   "publisher": "FIU-IND website, Ministry of Finance",
+   "url": "https://fiuindia.gov.in/files/AML_Legislation/notification.html",
+   "version": "Text on the FIU-IND website, with the Third Amendment Rules, 2023",
+   "accessed": "2026-12-26"
+  },
+  {
+   "id": "fiu-brochure",
+   "title": "Obligations of Entities in Financial Sector under the PMLA, 2002 (brochure)",
+   "publisher": "FIU-IND",
+   "url": "https://fiuindia.gov.in/pdfs/downloads/Brochures%20on%20FIU.pdf",
+   "version": "Version 2.0, no date printed",
+   "accessed": "2026-12-26"
+  }
+ ],
+ "notes": [
+  {
+   "id": "rbi-kyc:5(1)(xviii)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 5(1)(xviii)",
+   "title": "What counts as a suspicious transaction",
+   "note": "A transaction, also one that was only attempted, is suspicious if a person acting in good faith has reasonable ground to think it may involve proceeds of a listed crime, or if it looks unusually complex without a good reason, or has no economic sense or honest purpose, or may finance terrorism. The value does not matter, and it does not need to be cash."
+  },
+  {
+   "id": "rbi-kyc:5(2)(viia)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 5(2)(viia)",
+   "title": "Highly suspicious account",
+   "note": "This term covers a money mule account, or a person's own account, that receives, layers or moves proceeds of crime or fraud, when the bank judges that stronger steps such as a debit hold are needed. An account with a suspicious transaction is not automatically a highly suspicious account."
+  },
+  {
+   "id": "rbi-kyc:5(2)(ixa)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 5(2)(ixa)",
+   "title": "Money mule account",
+   "note": "A money mule account is used on behalf of another person to receive, layer or transfer money that comes from a listed crime or a financial fraud. The account holder may know this or may not know it."
+  },
+  {
+   "id": "rbi-kyc:15",
+   "source": "rbi-kyc",
+   "section": "Paragraph 15",
+   "title": "Principal Officer",
+   "note": "The bank must name a Principal Officer. This person makes sure the rules are followed, monitors transactions, and shares and reports information as the law requires."
+  },
+  {
+   "id": "rbi-kyc:19",
+   "source": "rbi-kyc",
+   "section": "Paragraph 19",
+   "title": "Do not warn the customer while checking",
+   "note": "If the bank suspects laundering and believes that more identity checks would warn the customer, it should stop those checks and report the suspicion to FIU-IND instead."
+  },
+  {
+   "id": "rbi-kyc:20",
+   "source": "rbi-kyc",
+   "section": "Paragraph 20",
+   "title": "Risk categories of customers",
+   "note": "The bank puts customers into low, medium and high risk. It looks at identity, business, location, products and the types of transactions, such as cash, cheque or wire. The category and its reasons are confidential, so that the customer is not tipped off."
+  },
+  {
+   "id": "rbi-kyc:39",
+   "source": "rbi-kyc",
+   "section": "Paragraph 39",
+   "title": "Ongoing due diligence",
+   "note": "The bank keeps checking that a customer's transactions fit what it knows about the customer, the business, the risk profile and the source of the funds."
+  },
+  {
+   "id": "rbi-kyc:40(1)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 40(1)",
+   "title": "Large, complex or unusual transactions",
+   "note": "The bank must monitor large and complex transactions, and unusual patterns that do not fit the normal activity of the customer and have no clear economic reason or lawful purpose."
+  },
+  {
+   "id": "rbi-kyc:40(3)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 40(3)",
+   "title": "High turnover, low balance",
+   "note": "The bank must monitor accounts where a lot of money passes through compared with the balance that stays in the account."
+  },
+  {
+   "id": "rbi-kyc:40(4)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 40(4)",
+   "title": "Third-party cheques followed by cash withdrawal",
+   "note": "The bank must monitor accounts where cheques or drafts of other people are deposited and large cash amounts are then withdrawn."
+  },
+  {
+   "id": "rbi-kyc:40-ai",
+   "source": "rbi-kyc",
+   "section": "Paragraph 40, last sentence",
+   "title": "AI and machine learning for monitoring",
+   "note": "For ongoing due diligence a bank may consider new methods, including artificial intelligence and machine learning, to support monitoring."
+  },
+  {
+   "id": "rbi-kyc:41",
+   "source": "rbi-kyc",
+   "section": "Paragraph 41",
+   "title": "More monitoring for higher risk",
+   "note": "The amount of monitoring must match the risk category. High-risk accounts are watched more closely, and the risk category is reviewed at least once every six months."
+  },
+  {
+   "id": "rbi-kyc:50",
+   "source": "rbi-kyc",
+   "section": "Paragraph 50",
+   "title": "Keeping records",
+   "note": "The bank keeps transaction records for at least five years from the date of the transaction. The records must allow each transaction to be rebuilt: its nature, amount, currency, date and parties."
+  },
+  {
+   "id": "rbi-kyc:54",
+   "source": "rbi-kyc",
+   "section": "Paragraph 54",
+   "title": "Confidential reporting and no automatic block",
+   "note": "Staff must keep it confidential that records are kept and information is sent to FIU-IND. A bank should not restrict an account only because a suspicious transaction report was filed."
+  },
+  {
+   "id": "rbi-kyc:55",
+   "source": "rbi-kyc",
+   "section": "Paragraph 55",
+   "title": "Software that creates alerts",
+   "note": "The bank uses reliable software that creates an alert when transactions do not fit the customer's risk category and updated profile."
+  },
+  {
+   "id": "rbi-kyc:68(1)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 68(1)",
+   "title": "Avoid flagging genuine accounts",
+   "note": "The bank uses technology with objective measures to find highly suspicious transactions and accounts. It must also lower the risk of marking genuine transactions or accounts by mistake."
+  },
+  {
+   "id": "rbi-kyc:68(2)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 68(2)",
+   "title": "Debit hold needs strong suspicion and approval",
+   "note": "A debit hold needs a high degree of suspicion and approval at a suitably senior level. A bank should not apply holds to accounts mechanically."
+  },
+  {
+   "id": "rbi-kyc:68(3)",
+   "source": "rbi-kyc",
+   "section": "Paragraph 68(3) and (4)",
+   "title": "The account holder can explain",
+   "note": "After a debit hold the bank promptly tells the account holder the reasons and asks for an explanation. The holder has seven calendar days to answer. The bank then decides promptly, within seven calendar days of the answer."
+  },
+  {
+   "id": "rbi-kyc:72",
+   "source": "rbi-kyc",
+   "section": "Paragraph 72",
+   "title": "Check the risk of new technology",
+   "note": "Before a bank starts to use a new product, service or technology, it assesses the laundering risk and plans how to manage it."
+  },
+  {
+   "id": "rbi-kyc:74",
+   "source": "rbi-kyc",
+   "section": "Paragraph 74",
+   "title": "Wire transfers split to avoid limits",
+   "note": "If a person who is not an account holder splits domestic wire transfers below 50,000 rupees on purpose to avoid reporting or monitoring, the bank identifies that person. If the transfer is found suspicious, it may be reported to FIU-IND."
+  },
+  {
+   "id": "pml-rules:2(1)(g)",
+   "source": "pml-rules",
+   "section": "Rule 2(1)(g)",
+   "title": "Definition of a suspicious transaction",
+   "note": "The Rules define a suspicious transaction by reasonable grounds: possible proceeds of a listed offence, unusual or unjustified complexity, no economic rationale or honest purpose, or possible financing of terrorism. Attempted transactions count too."
+  },
+  {
+   "id": "pml-rules:3(1)(D)",
+   "source": "pml-rules",
+   "section": "Rule 3(1)(D)",
+   "title": "Record every suspicious transaction",
+   "note": "A reporting entity keeps a record of all suspicious transactions. This includes cash, cheques, electronic payments and other ways to move money."
+  },
+  {
+   "id": "pml-rules:4",
+   "source": "pml-rules",
+   "section": "Rule 4",
+   "title": "What a transaction record must contain",
+   "note": "A record must allow the transaction to be rebuilt. It holds the nature of the transaction, the amount and currency, the date, and the parties."
+  },
+  {
+   "id": "pml-rules:8(2)",
+   "source": "pml-rules",
+   "section": "Rule 8(2)",
+   "title": "When to report a suspicious transaction",
+   "note": "When the principal officer is satisfied that a transaction is suspicious, the officer sends the information to the Director of FIU-IND promptly."
+  },
+  {
+   "id": "pml-rules:8(6)",
+   "source": "pml-rules",
+   "section": "Rule 8(6)",
+   "title": "Reporting is confidential",
+   "note": "The reporting entity, its directors, officers and employees keep it confidential that records are kept and that information is sent to the Director."
+  },
+  {
+   "id": "fiu-brochure:role",
+   "source": "fiu-brochure",
+   "section": "Section: About FIU-IND",
+   "title": "What FIU-IND does",
+   "note": "FIU-IND is the national agency that receives, processes and analyses information about suspect financial transactions and passes it to law enforcement and intelligence agencies."
+  },
+  {
+   "id": "fiu-brochure:faq-1",
+   "source": "fiu-brochure",
+   "section": "Question 1",
+   "title": "What money laundering is",
+   "note": "Money laundering hides the illegal origin of money, so that it looks as if it came from a lawful source."
+  }
+ ]
+}

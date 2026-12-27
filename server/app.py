@@ -19,8 +19,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from pecunor.reasons import explain
+from pecunor.reasons import clearer, explain
+from server.assistant.model import Model
 from server.database import AuditEntry, Case, Note, connect, load_cases
+from server.drafts import draft_routes
 from server.security import RateLimiter, check_password, create_token, read_token
 from server.settings import Settings, load_settings
 
@@ -80,11 +82,17 @@ class Scorer:
         return {"risk": risk, "model": self.info["model"], "reasons": explain(names, values, impact)}
 
 
+def readable(reasons: list[dict]) -> list[dict]:
+    """The database was filled before the wording was improved, so old sentences are changed on the way out."""
+    return [r | {"text": clearer(r["text"])} for r in reasons]
+
+
 def summary(case: Case) -> dict[str, Any]:
-    keys = ("id", "status", "risk", "flagged_count", "total_usd", "first_time", "last_time", "reasons")
+    keys = ("id", "status", "risk", "flagged_count", "total_usd", "first_time", "last_time")
     # The list page draws a small picture of each case from `trail`.
     trail = [(t.source, t.target, t.flagged) for t in case.transactions]
-    return {k: getattr(case, k) for k in keys} | {"account_count": len(case.accounts), "trail": trail}
+    extra = {"reasons": readable(case.reasons), "account_count": len(case.accounts), "trail": trail}
+    return {k: getattr(case, k) for k in keys} | extra
 
 
 def details(case: Case) -> dict[str, Any]:
@@ -101,9 +109,9 @@ def details(case: Case) -> dict[str, Any]:
                 "payment_format",
                 "flagged",
                 "risk",
-                "reasons",
             )  # fmt: skip
         }
+        | {"reasons": readable(t.reasons)}
         for t in case.transactions
     ]
     return summary(case) | {
@@ -114,7 +122,7 @@ def details(case: Case) -> dict[str, Any]:
     }
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, model: Model | None = None) -> FastAPI:
     cfg = settings or load_settings()
     engine = connect(cfg.database_url)
     limiter = RateLimiter()
@@ -125,7 +133,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="Pecunor API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Pecunor API", version="0.2.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
@@ -183,7 +191,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict[str, Any]:
-        return {"status": "ok", "login_enabled": cfg.login_enabled}
+        assistant = "model" if model or cfg.groq_api_key else "template"
+        return {"status": "ok", "login_enabled": cfg.login_enabled, "assistant": assistant}
 
     @app.get("/api/cases")
     def list_cases(
@@ -247,4 +256,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db.expire_all()
         return details(case)
 
+    app.include_router(draft_routes(engine, cfg, limiter, get_db, get_user, details, model))
     return app

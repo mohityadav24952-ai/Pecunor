@@ -1,49 +1,66 @@
 # Progress
 
-Read this file first in a new chat, then `docs/TRAINING_LOG.md`. It says what is done, what is next and the exact next command.
+Read this file first in a new chat, then `docs/TRAINING_LOG.md` for the models or `docs/EVALUATION.md` for the assistant.
 
-**Status on 2026-12-26:** Both Kaggle notebooks are finished. The real results are checked and published in the documents,
-the API data and the dashboard. A1 to A15 pass. The dashboard is live on https://pecunor.vercel.app and the API on
-https://pecunor-api.onrender.com. Release 2 is allowed now, but not started.
+**Status on 2026-12-26:** Release 1 is finished and live: https://pecunor.vercel.app, API https://pecunor-api.onrender.com. Release 2, the case
+assistant and the new design, is built on branch `release-2`. It is not merged and not deployed.
 
-## Done
-- Stage 0: `docs/RESEARCH.md`, `BLUEPRINT.md`, `docs/ARCHITECTURE.md`.
-- Pipeline (DuckDB and Spark), SQL analysis, features, five models, evaluation, cases, API, dashboard.
-- Tests, GitHub Actions file, Dockerfile, `render.yaml`, Kaggle notebooks, all documents.
-- Full sample run: `run.py sample`. The export is published in `server/data` and `web/public/demo`.
-- Browser check on desktop and mobile: all four pages, login, wrong password, open, note, escalate, audit log, and demo
-  cases with the API switched off.
-- Dashboard redesign: moving money trail on the first page, replay, same-journey highlight, trail shape per case. Checked
-  again in the browser on desktop and mobile, with and without the API.
-- Rehearsal of both Kaggle notebooks on fake data: `python scripts/rehearse_notebooks.py`.
-- Kaggle run on HI-Small and LI-Small. Results checked: one test opening, row counts agree with the source, no sign of
-  leakage. Main result: graph features raise PR-AUC from 0.207 to 0.436. GNN 0.444, no clear difference.
-- Training log, final training report and its PDF: `docs/TRAINING_LOG.md`, `docs/TRAINING_REPORT.md`,
-  `docs/TRAINING_REPORT.pdf`. Proof files and plots: `docs/training/`.
-- Live site checked without login: four pages, 60 live cases, mobile layout.
-- Live site checked with login by Suraj: wrong password, login, note, open, escalate, and data kept after an API restart.
-  Suraj reported this as done on 2026-12-26. The assistant did not check it again.
+## Release 1: done
+- Pipeline (DuckDB and Spark), 35 past-only features, five models, evaluation, cases, API, dashboard, all documents.
+- Kaggle runs on HI-Small and LI-Small. Graph features raise PR-AUC from 0.207 to 0.436. GNN 0.444, no clear difference.
+- Training log, report and PDF. Proof files: `docs/training/`.
+- Deployed. Suraj reported on 2026-12-26 that wrong password, login, note, open, escalate and an API restart work on the live site.
+
+## Release 2: stages
+
+| Stage | State |
+|---|---|
+| 1. Plan and acceptance tests A16 to A30 | Done |
+| 2. Official sources, 27 notes, search | Done and measured |
+| 3. Template report and fact checker | Done. Works for all 60 cases without a key |
+| 4. LangGraph agent and safety | Done. Tested with a fake model and with the real one |
+| 5. Table `drafts` and routes | Done |
+| 6. New pages, tour and report panel | Done. Two rounds of screenshots and fixes |
+| 7. Evaluation | Done: 42 reports with `openai/gpt-oss-120b`. Not human-checked |
+| 8. Documents, full tests, pull request | Done: https://github.com/mohityadav24952-ai/Pecunor/pull/1 |
 
 ## Acceptance tests
 
 | Test | State |
 |---|---|
-| A1, A2, A4 to A12 | Passed on the laptop |
-| A3 Spark equals DuckDB | Passed in GitHub Actions on 2026-12-24 (it is always skipped on Windows, see decision 33) |
-| A13 GitHub Actions | Passed on 2026-12-24, run 51578341762 |
-| A14 HI-Small run | Passed on 2026-12-26. See `docs/MODEL_CARD.md` |
-| A15 LI-Small run | Passed on 2026-12-26. See `docs/MODEL_CARD.md` |
+| A1 to A15 | Passed (Release 1) |
+| A16 to A20, A22 to A26 | Passed in automatic tests, with a fake model |
+| A21 injected notes | Passed with a fake model. With the real model, 0 of 6 injected notes were obeyed |
+| A27 evaluation | Passed: template, agent without and with checker. Raw answers are in `eval/` |
+| A28 memory under 512 MB | Passed in GitHub Actions on 2026-12-26: highest use 128 MB while it wrote 3 template drafts, run 51968999020 |
+| A29 panel in the browser | Passed: web tests and a local browser check with a fake model |
+| A30 page widths, keyboard, reduced motion | Passed in a local browser check: no sideways scroll at 375, 768 and 1440 px, text contrast AA |
+
+## What the old site did badly, and what changed
+Used like a first-time visitor on desktop and mobile:
+
+| Problem | Now |
+|---|---|
+| The first line described one case, not the product. No clear button | One sentence about Pecunor and one button to the tour |
+| "Loading case" for more than 4 seconds | Built-in cases at once, then live data |
+| Words such as ACH and PR-AUC without explanation | One simple line where they appear |
+| "These two accounts had 0 payments in 72 h" | "The sender had not paid this receiver in the previous 72 hours" |
+| Results began with a PR-AUC difference | "Of 100 alerts, about 44 are correct", then the weak points |
+| The trail was cut off on mobile | It fits the screen |
 
 ## Not checked yet
+- The `drafts` table on PostgreSQL, and Groq from the live server.
 - Live site: the login limit and waking a sleeping API.
+- No real first-time visitor has tried the new pages.
 
 ## Blocked: only a person can do these
-- Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated.
-  Then correct `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
+1. Hand-check sheet. 2. Merge. 3. Deploy. Details: `HANDOVER.md`, section 8, step 5.
+4. Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated. Then correct
+   `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
 
 ## Exact next command
-No command. Release 1 is finished and live. Next is Release 2, the case assistant (`HANDOVER.md`, section 8, step 5). Start
-it only when the owner asks.
+No command. A person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
+`docs/EVALUATION.md`.
 
-The Kaggle output is in `outputs\hi_small` on the laptop that made this update. It is not in Git, so keep a copy of
+The Kaggle output is in `outputs\hi_small` on the laptop that made the first update. It is not in Git, so keep a copy of
 `pecunor_results.zip`.

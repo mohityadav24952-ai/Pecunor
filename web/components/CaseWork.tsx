@@ -2,15 +2,38 @@
 
 import { type FormEvent, useState } from "react";
 
-import { act, addNote, isLoggedIn, logIn, logOut } from "@/lib/api";
+import type { Connection } from "@/components/useLive";
+import { act, addNote, logIn, logOut } from "@/lib/api";
 import { time } from "@/lib/format";
 import type { CaseDetails } from "@/lib/types";
 
-type Props = { item: CaseDetails; live: boolean; onChange: (item: CaseDetails) => void };
+type Props = {
+  item: CaseDetails;
+  connection: Connection;
+  loggedIn: boolean;
+  /** Look again if there is a login. A login can also end because it is too old. */
+  onLogin: () => void;
+  onChange: (item: CaseDetails) => void;
+};
+
+const NEXT: Record<CaseDetails["status"], string> = {
+  new: "Read the trail and the reasons. Open the case when you start to work on it.",
+  open: "Decide with the evidence. Escalate it if it needs a deeper check. Dismiss it if there is a normal explanation.",
+  escalated: "This case was passed on for a deeper check. Reopen it to change that.",
+  dismissed: "This case was closed as normal. Reopen it to change that.",
+};
+
+const DRAFT_ACTIONS: Record<string, string> = {
+  draft: "Report draft", "draft edit": "Report edited", "draft approve": "Report approved", "draft reject": "Report rejected",
+};
+const auditText = (action: string, detail: string) =>
+  DRAFT_ACTIONS[action]
+    ? `${DRAFT_ACTIONS[action]}. ${detail}`
+    : (detail || action).replace(" -> ", " to ").replace(/^./, (c) => c.toUpperCase());
 
 /** Actions, notes and history of one case. */
-export function CaseWork({ item, live, onChange }: Props) {
-  const [loggedIn, setLoggedIn] = useState(isLoggedIn);
+export function CaseWork({ item, connection, loggedIn, onLogin, onChange }: Props) {
+  const live = connection === "live";
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,7 +46,7 @@ export function CaseWork({ item, live, onChange }: Props) {
     } catch (e) {
       setError(e instanceof Error ? e.message : "This did not work. Try again.");
     }
-    setLoggedIn(isLoggedIn());
+    onLogin();
     setBusy(false);
   }
 
@@ -45,13 +68,18 @@ export function CaseWork({ item, live, onChange }: Props) {
 
   return (
     <section aria-labelledby="work-title">
-      <h2 id="work-title">Investigation</h2>
+      <h2 id="work-title">What to do next</h2>
+      <p>{NEXT[item.status]}</p>
       {error && (
         <p className="message error" role="alert">
           {error}
         </p>
       )}
-      {!live && <p className="quiet">Actions and notes need the live server.</p>}
+      {!live && (
+        <p className="quiet">
+          Actions and notes need the live server.{connection === "connecting" && " It is waking up now."}
+        </p>
+      )}
       {live && !loggedIn && (
         <form onSubmit={submitLogin}>
           <p className="quiet">
@@ -90,7 +118,7 @@ export function CaseWork({ item, live, onChange }: Props) {
             <button
               onClick={() => {
                 logOut();
-                setLoggedIn(false);
+                onLogin();
               }}
             >
               Log out
@@ -99,6 +127,7 @@ export function CaseWork({ item, live, onChange }: Props) {
           <form onSubmit={submitNote}>
             <div>
               <label htmlFor="note">Note</label>
+              <p className="quiet">Everybody who opens this page can read notes.</p>
               <textarea id="note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} required />
             </div>
             <button disabled={busy || !note.trim()}>Add note</button>
@@ -126,7 +155,7 @@ export function CaseWork({ item, live, onChange }: Props) {
           <ul className="history">
             {item.audit.map((a, i) => (
               <li key={i}>
-                {(a.detail || a.action).replace(" -> ", " to ").replace(/^./, (c) => c.toUpperCase())}
+                {auditText(a.action, a.detail)}
                 <div className="quiet">
                   {a.actor}, {time(a.created)} UTC
                 </div>

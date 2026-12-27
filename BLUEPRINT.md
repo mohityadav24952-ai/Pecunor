@@ -41,6 +41,41 @@ users, Kubernetes, Kafka, microservices.
 
 Release 2 starts only when A1 to A15 all pass.
 
+## Release 2: case assistant
+An investigator opens a case, clicks one button and gets a draft report. Every fact in it can be checked with one click.
+
+### Release 2 acceptance tests
+
+| No | Test | Where it is checked |
+|---|---|---|
+| A16 | Every document note has a title, section, link, version, access date and reuse terms. No full text is in the repository | `tests/test_search.py` |
+| A17 | Search runs without a network, a key or an ML library. Keyword, meaning and combined search are measured on fixed questions | `tests/test_search.py`, `docs/EVALUATION.md` |
+| A18 | The template report works for all 60 cases without a key, and passes the fact checker | `tests/test_assistant.py` |
+| A19 | The checker finds each kind of planted error: amount, date, count, payment, account, direction, document, missing citation, verdict | `tests/test_assistant.py` |
+| A20 | The agent repairs at most once, then uses the template. Timeouts, rate limits and bad output also lead to the template | `tests/test_agent.py` |
+| A21 | Injected notes cannot change a case, reach the report as an instruction, or produce a verdict | `tests/test_agent.py`, evaluation |
+| A22 | Creating, editing, approving and rejecting need login. A daily cap and a rate limit protect the free key | `tests/test_drafts.py` |
+| A23 | Approval stores who, when and which version, and goes to the audit log. An edited draft needs approval again | `tests/test_drafts.py` |
+| A24 | An existing Release 1 database gets the new table and keeps all its rows | `tests/test_drafts.py` |
+| A25 | The assistant never receives the true laundering labels | `tests/test_agent.py` |
+| A26 | With weak evidence the report says so | `tests/test_assistant.py`, evaluation |
+| A27 | Evaluation on at least 30 cases: template, agent without checker, agent with checker. Raw outputs are saved | `scripts/evaluate_assistant.py`. The agent part needs the owner's key |
+| A28 | The server with the assistant stays under 512 MB | CI job `server-image` |
+| A29 | The panel works in the browser: progress, citations, sources, approve, edit, reject, example draft for visitors | `web` tests, browser check |
+| A30 | All pages work at 375, 768 and 1440 px, by keyboard and with reduced motion | Browser check |
+
+### Review of the Release 2 plan, done before coding
+- **Security.** The strongest protection is that the agent has no tool that writes. The checker is plain code, so an injected
+  text cannot talk it into accepting a wrong fact. Server code saves the draft.
+- **Security.** Reports are shown as plain text, never as HTML. Provider errors are logged without the key and never shown.
+- **RAM.** LangGraph adds about 36 MB on the laptop. No vector database and no ML model runs on the server: the search uses a
+  word table of about 1 MB.
+- **Free limits.** Groq lists 100 requests a day and 8,000 tokens a minute for the chosen model. So one draft may use at most two
+  calls, the prompt is kept short, and the server has its own daily cap.
+- **Over-engineering, removed:** chat, a multi-agent team, a vector database, a job queue, a second provider, streaming of single
+  words, a separate table for approvals.
+- **Existing data.** `create_all` adds missing tables and never changes old ones. So Release 2 only adds one new table.
+
 ## Risks
 
 | Risk | Answer |

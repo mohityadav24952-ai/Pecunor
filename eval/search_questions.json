@@ -1,0 +1,33 @@
+{
+ "about": "Questions for the document search. 'right' lists the sections that answer the question. Written by an AI assistant before the search was measured. Not human-checked.",
+ "questions": [
+  {"q": "What makes a payment suspicious under the law?", "right": ["rbi-kyc:5(1)(xviii)", "pml-rules:2(1)(g)"]},
+  {"q": "Does a tiny amount count as suspicious?", "right": ["rbi-kyc:5(1)(xviii)"]},
+  {"q": "Someone lets a friend move stolen money through their account", "right": ["rbi-kyc:5(2)(ixa)"]},
+  {"q": "money mule", "right": ["rbi-kyc:5(2)(ixa)", "rbi-kyc:5(2)(viia)"]},
+  {"q": "Who in the bank is responsible for reporting?", "right": ["rbi-kyc:15"]},
+  {"q": "Can I tell the client that they are being investigated?", "right": ["rbi-kyc:19", "rbi-kyc:20", "rbi-kyc:54", "pml-rules:8(6)"]},
+  {"q": "tipping off", "right": ["rbi-kyc:19", "rbi-kyc:20"]},
+  {"q": "low medium high risk clients", "right": ["rbi-kyc:20", "rbi-kyc:41"]},
+  {"q": "Payments that do not match the normal behaviour of the account owner", "right": ["rbi-kyc:39", "rbi-kyc:40(1)", "rbi-kyc:55"]},
+  {"q": "Money comes in and leaves quickly, almost nothing remains", "right": ["rbi-kyc:40(3)"]},
+  {"q": "complex transfers without economic sense", "right": ["rbi-kyc:40(1)", "rbi-kyc:5(1)(xviii)", "pml-rules:2(1)(g)"]},
+  {"q": "Is a bank allowed to use neural networks to watch accounts?", "right": ["rbi-kyc:40-ai"]},
+  {"q": "How often must the risk level be looked at again?", "right": ["rbi-kyc:41"]},
+  {"q": "How long do we keep the data?", "right": ["rbi-kyc:50"]},
+  {"q": "What details of a transfer must be saved?", "right": ["pml-rules:4", "rbi-kyc:50"]},
+  {"q": "Should the account be frozen after filing an STR?", "right": ["rbi-kyc:54", "rbi-kyc:68(2)"]},
+  {"q": "debit hold approval", "right": ["rbi-kyc:68(2)"]},
+  {"q": "How can we avoid blaming honest people?", "right": ["rbi-kyc:68(1)"]},
+  {"q": "How many days does the account holder have to answer?", "right": ["rbi-kyc:68(3)"]},
+  {"q": "alert software", "right": ["rbi-kyc:55"]},
+  {"q": "Splitting one big transfer into many small ones", "right": ["rbi-kyc:74"]},
+  {"q": "cheques of other people and cash taken out", "right": ["rbi-kyc:40(4)"]},
+  {"q": "When do we inform the authorities about a doubtful payment?", "right": ["pml-rules:8(2)"]},
+  {"q": "Which government agency studies these reports?", "right": ["fiu-brochure:role"]},
+  {"q": "Explain laundering in simple words", "right": ["fiu-brochure:faq-1"]},
+  {"q": "What should happen before a new technology is launched?", "right": ["rbi-kyc:72"]},
+  {"q": "Do electronic payments also have to be recorded?", "right": ["pml-rules:3(1)(D)"]},
+  {"q": "Is every flagged account a highly suspicious account?", "right": ["rbi-kyc:5(2)(viia)"]}
+ ]
+}

@@ -7,6 +7,7 @@ import { getResults } from "@/lib/api";
 import { MODEL_ORDER, MODELS, percent } from "@/lib/format";
 import { ALONE, IN_GRAPH } from "@/lib/patterns";
 import type { MeanStd, Results } from "@/lib/types";
+import { WORDS } from "@/lib/words";
 
 const MISSING = "Not measured yet";
 const show = (m: MeanStd, seeds: number) => (seeds > 1 ? `${m.mean.toFixed(3)} ± ${m.std.toFixed(3)}` : m.mean.toFixed(3));
@@ -59,7 +60,8 @@ function Report({ results }: { results: Results }) {
         <IntervalChart results={results} />
         <Table results={results} />
         <p className="quiet">
-          The budget is {results.daily_budget} alerts per day. ± is the spread over training seeds.
+          {WORDS.budget} Here it is {results.daily_budget}. Precision is the share of alerts that are correct. Recall is the share of
+          laundering that is found. ± is the spread over training seeds.
         </p>
       </section>
       <section>
@@ -96,6 +98,9 @@ function Report({ results }: { results: Results }) {
       </section>
       <section>
         <h2>Laundering found, by pattern</h2>
+        <p>
+          A fan-in is many accounts paying one. A cycle is money that returns to its start. <a href="/how-it-works">See all shapes</a>.
+        </p>
         <PatternBars results={results} />
       </section>
       {tail.date_only && (
@@ -124,30 +129,83 @@ function Answer({ results }: { results: Results | null }) {
   return <p className="answer">{text}: PR-AUC {size}, 95% interval {low.toFixed(3)} to {high.toFixed(3)}.</p>;
 }
 
+/** The result in everyday words. 100 dots stand for 100 alerts. */
+function InShort({ results }: { results: Results }) {
+  const served = results.models[results.served_model];
+  const right = Math.round(served.budget_precision.mean * 100);
+  const found = Math.round(served.budget_recall.mean * 100);
+  return (
+    <>
+      <div>
+        <h1>Of 100 alerts, about {right} are correct</h1>
+        <p>
+          About {found}% of all laundering payments are found. This is at {results.daily_budget} alerts a day, on synthetic data. The
+          other {100 - right} alerts are normal payments, so a person must check each one.
+        </p>
+      </div>
+      <div className="dots" role="img" aria-label={`${right} of 100 dots are filled.`}>
+        {Array.from({ length: 100 }, (_, i) => <span key={i} className={i < right ? "hit" : ""} />)}
+      </div>
+    </>
+  );
+}
+
+function Weaknesses({ results }: { results: Results }) {
+  const none = results.bootstrap.values[`pattern//${results.served_model}`];
+  const count = results.bootstrap.pattern_transactions.NONE;
+  return (
+    <section>
+      <h2>Where the model is weak</h2>
+      <ul className="weak">
+        <li>
+          <strong>It alerts only on ACH payments.</strong> ACH is a common electronic bank transfer. In the test, all alerts of this
+          model were ACH. Laundering with cards, cheques or cash is missed.
+        </li>
+        {none && (
+          <li>
+            <strong>It misses almost all laundering without a named pattern.</strong> It finds {percent(none.value)} of these{" "}
+            {count} payments.
+          </li>
+        )}
+        <li>
+          <strong>The data is synthetic.</strong> On real bank data the results could be very different.
+        </li>
+      </ul>
+    </section>
+  );
+}
+
 export default function ResultsPage() {
   const { data, error } = useLoad("results", getResults);
   const sample = data?.data_kind === "sample";
   return (
     <>
       <div className="band question split">
-        <div>
-        <h1>Does graph information help to find laundering?</h1>
-        {data && <Answer results={sample ? null : data} />}
-        <p>Five models are compared, from simple rules to a graph neural network. The test data is opened only once, after all settings are fixed.</p>
-        </div>
-        <div className="views">
-          <figure>
-            <TrailShape links={ALONE} width={280} height={56} zoom={1} />
-            <figcaption><strong>Tabular model</strong> Sees one payment and the history of its two accounts.</figcaption>
-          </figure>
-          <figure>
-            <TrailShape links={IN_GRAPH} width={280} height={150} zoom={1} />
-            <figcaption><strong>Graph model</strong> Sees the same payment with the money around it.</figcaption>
-          </figure>
-        </div>
+        {data && !sample ? <InShort results={data} /> : <h1>Model results</h1>}
       </div>
       {error && <p className="message error" role="alert">Results could not be loaded. Reload the page to try again.</p>}
       {!data && !error && <p role="status">Loading results…</p>}
+      {data && !sample && <Weaknesses results={data} />}
+      {data && (
+        <section>
+          <h2>Does graph information help?</h2>
+          <Answer results={sample ? null : data} />
+          <p>
+            Five models are compared, from simple rules to a graph neural network. The test data was opened only once, after all
+            settings were fixed. {WORDS.prAuc}
+          </p>
+          <div className="views">
+            <figure>
+              <TrailShape links={ALONE} width={280} height={56} zoom={1} />
+              <figcaption><strong>Tabular model</strong> Sees one payment and the history of its two accounts.</figcaption>
+            </figure>
+            <figure>
+              <TrailShape links={IN_GRAPH} width={280} height={150} zoom={1} />
+              <figcaption><strong>Graph model</strong> Sees the same payment with the money around it.</figcaption>
+            </figure>
+          </div>
+        </section>
+      )}
       {data && !sample && <Report results={data} />}
       {data && sample && (
         <>

@@ -39,6 +39,18 @@ scores are much lower. Details: [model card](docs/MODEL_CARD.md).
 
 Runs on the built-in fake sample only prove that the code works. They are never reported as model performance.
 
+## Case assistant (Release 2)
+![Case page with the money trail and the reasons](docs/screenshots/case-desktop.jpg)
+
+An investigator clicks **Create draft report**. A small LangGraph agent collects the facts, searches notes on official Indian rules
+(RBI, FIU-IND) and writes a draft. Every sentence cites a payment or a document section. Plain code then checks all amounts,
+dates, counts and ids. A person approves, edits or rejects the draft. Without an AI key, a template writes the report.
+
+- The agent has no write access, never decides guilt and says when evidence is weak.
+- The checker found 1,215 of 1,232 planted errors. All 17 misses were a wrong document section, which only a person can judge.
+- Without the checker, 29 of 42 AI drafts had an error or a missing fact. With it, such drafts are repaired once or replaced by the template.
+- Nothing here is human-checked yet. Details: [evaluation](docs/EVALUATION.md).
+
 ## How it works
 ```mermaid
 flowchart LR
@@ -79,6 +91,8 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 | `pecunor/` | Pipeline, features, models, evaluation, cases |
 | `sql/` | Analysis with CTEs and window functions |
 | `server/` | API. Small on purpose: no PyTorch, no Spark |
+| `server/assistant/` | Case assistant: facts, search, agent, fact checker |
+| `eval/` | Questions, results and the hand-check sheet of the assistant |
 | `web/` | Dashboard |
 | `notebooks/` | Kaggle notebooks, created by `scripts/make_notebooks.py` |
 | `tests/` | Tests, including leakage tests |
@@ -87,6 +101,7 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 [Handover](HANDOVER.md) · [Blueprint](BLUEPRINT.md) · [Architecture](docs/ARCHITECTURE.md) · [Research](docs/RESEARCH.md) ·
 [Decisions](docs/DECISIONS.md) · [Data card](docs/DATA_CARD.md) · [Model card](docs/MODEL_CARD.md) ·
 [Kaggle steps](docs/KAGGLE.md) · [Deployment](docs/DEPLOYMENT.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) ·
+[Assistant evaluation](docs/EVALUATION.md) · [Official sources](docs/SOURCES.md) ·
 [Training report](docs/TRAINING_REPORT.md) ([PDF](docs/TRAINING_REPORT.pdf)) · [Training log](docs/TRAINING_LOG.md)
 
 ## Credit

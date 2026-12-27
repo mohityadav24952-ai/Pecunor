@@ -4,24 +4,28 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { Assistant } from "@/components/Assistant";
 import { CaseWork } from "@/components/CaseWork";
 import { MoneyTrail } from "@/components/MoneyTrail";
-import { DemoMessage, Risk, Status } from "@/components/Risk";
-import { useLoad } from "@/components/useLoad";
-import { getCase, type Loaded } from "@/lib/api";
+import { ConnectionLine, Risk, Status } from "@/components/Risk";
+import { type Connection, useLive } from "@/components/useLive";
+import { motionAllowed } from "@/components/usePlayback";
+import { getDemoCase, getLiveCase, isLoggedIn } from "@/lib/api";
 import { money, plural, riskText, span, time } from "@/lib/format";
 import type { CaseDetails, Transaction } from "@/lib/types";
+import { meaning, WORDS } from "@/lib/words";
 
 /** The bar compares the reasons of one payment with each other. It is not a percentage of the risk. */
 function Reasons({ payment }: { payment: Transaction }) {
   const strongest = Math.max(...payment.reasons.map((r) => r.impact));
   return (
     <>
-      <p className="quiet">What raised the score, strongest first:</p>
+      <p className="quiet">What raised the risk, strongest first. Counts can include payments outside this case. {WORDS.risk}</p>
       <ol className="reasons">
         {payment.reasons.map((r) => (
           <li key={r.feature}>
             {r.text}
+            {meaning(r) && <span className="meaning">{meaning(r)}</span>}
             <span className="weight" aria-hidden="true"><span style={{ width: `${(r.impact / strongest) * 100}%` }} /></span>
           </li>
         ))}
@@ -36,6 +40,7 @@ function PaymentTable({ items, selected, onSelect }: { items: Transaction[]; sel
       <table>
         <thead>
           <tr>
+            <th scope="col">No.</th>
             <th scope="col">Time (UTC)</th>
             <th scope="col">From</th>
             <th scope="col">To</th>
@@ -45,8 +50,9 @@ function PaymentTable({ items, selected, onSelect }: { items: Transaction[]; sel
           </tr>
         </thead>
         <tbody>
-          {items.map((t) => (
+          {items.map((t, i) => (
             <tr key={t.tx_id} className={t.tx_id === selected ? "selected" : undefined}>
+              <td>P{i + 1}</td>
               <td><button className="link" aria-pressed={t.tx_id === selected} onClick={() => onSelect(t.tx_id)}>{time(t.time)}</button></td>
               <td>{t.source}</td>
               <td>{t.target}</td>
@@ -61,15 +67,36 @@ function PaymentTable({ items, selected, onSelect }: { items: Transaction[]; sel
   );
 }
 
-function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange: (c: CaseDetails) => void }) {
-  const item = loaded.data;
+/** The account that flagged money enters and leaves, if there is one. */
+function middleAccount(payments: Transaction[]): string | undefined {
+  const flagged = payments.filter((t) => t.flagged && t.source !== t.target);
+  const worth = (id: string) => flagged.reduce((s, t) => (t.source === id || t.target === id ? s + t.amount_usd : s), 0);
+  return [...new Set(flagged.map((t) => t.source))]
+    .filter((id) => flagged.some((a) => a.target === id && flagged.some((b) => b.source === id && b.time >= a.time)))
+    .sort((a, b) => worth(b) - worth(a))[0];
+}
+
+type ViewProps = { item: CaseDetails; connection: Connection; onChange: (c: CaseDetails) => void };
+
+function CaseView({ item, connection, onChange }: ViewProps) {
+  const [loggedIn, setLoggedIn] = useState(isLoggedIn);
+  const lookAgain = () => setLoggedIn(isLoggedIn());
+  const [fromReport, setFromReport] = useState(false);
   const riskiest = item.transactions.reduce((a, b) => ((b.risk ?? 0) > (a.risk ?? 0) ? b : a));
   const [selected, setSelected] = useState(riskiest.tx_id);
   const [focused, setFocused] = useState(false);
   const payment = item.transactions.find((t) => t.tx_id === selected) ?? riskiest;
+  const number = item.transactions.indexOf(payment) + 1;
+  const middle = middleAccount(item.transactions);
   const choose = (id: string) => {
     setSelected(id);
     setFocused(true);
+    setFromReport(false);
+  };
+  const showFromReport = (id: string) => {
+    choose(id);
+    setFromReport(true);
+    document.getElementById("trail")?.scrollIntoView?.({ behavior: motionAllowed() ? "smooth" : "auto", block: "start" });
   };
   return (
     <>
@@ -81,6 +108,7 @@ function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange:
             <p>
               {plural(item.flagged_count, "flagged payment")} worth {money(item.total_usd)}, across{" "}
               {plural(item.accounts.length, "account")} in {span(item.first_time, item.last_time)}.
+              {middle && ` Flagged money entered and left account ${middle}.`}
             </p>
           </div>
           <dl className="facts">
@@ -91,14 +119,15 @@ function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange:
           </dl>
         </div>
         <div className="desk">
-          <section aria-labelledby="trail-title">
-            <h2 id="trail-title" className="sr-only">Money trail</h2>
+          <section aria-labelledby="trail-title" id="trail">
+            <h2 id="trail-title">Money trail</h2>
             <MoneyTrail accounts={item.accounts} transactions={item.transactions} selected={payment.tx_id} focused={focused}
               onSelect={choose} onShowAll={() => setFocused(false)} />
           </section>
           <section aria-labelledby="payment-title" aria-live="polite">
-            <h2 id="payment-title">Selected payment</h2>
+            <h2 id="payment-title">{payment.flagged ? `Why payment P${number} was flagged` : `Payment P${number} was not flagged`}</h2>
             <p className="amount">{money(payment.amount_usd)}</p>
+            {fromReport && <p><a href="#report">Back to the report</a></p>}
             <dl className="pairs">
               <div><dt>From</dt><dd>{payment.source}</dd></div>
               <div><dt>To</dt><dd>{payment.target}</dd></div>
@@ -109,28 +138,30 @@ function CaseView({ loaded, onChange }: { loaded: Loaded<CaseDetails>; onChange:
           </section>
         </div>
       </div>
-      {loaded.origin === "demo" && <DemoMessage />}
-      <div className="desk">
-        <section aria-labelledby="payments-title">
-          <h2 id="payments-title">All payments in this case</h2>
-          <PaymentTable items={item.transactions} selected={payment.tx_id} onSelect={choose} />
-        </section>
-        <CaseWork item={item} live={loaded.origin === "live"} onChange={onChange} />
+      <div className="connection-space"><ConnectionLine value={connection} /></div>
+      <div className="desk work">
+        <CaseWork item={item} connection={connection} loggedIn={loggedIn} onLogin={lookAgain} onChange={onChange} />
+        <Assistant item={item} connection={connection} loggedIn={loggedIn} onLogin={lookAgain} onPayment={showFromReport}
+          onSaved={() => void getLiveCase(item.id).then(onChange, () => undefined)} />
       </div>
+      <section aria-labelledby="payments-title" className="no-print">
+        <h2 id="payments-title">All payments in this case</h2>
+        <PaymentTable items={item.transactions} selected={payment.tx_id} onSelect={choose} />
+      </section>
     </>
   );
 }
 
 function CaseLoader() {
   const id = useSearchParams().get("id") ?? "";
-  const { data, error, set } = useLoad(`case-${id}`, () => getCase(id));
+  const { loaded, error, connection, set } = useLive(`case-${id}`, () => getDemoCase(id), () => getLiveCase(id));
   return (
     <>
-      {error && (
+      {error && !loaded && (
         <p className="message error" role="alert">{error} <Link href="/">Show all cases</Link></p>
       )}
-      {!data && !error && <p role="status">Loading case…</p>}
-      {data && <CaseView key={id} loaded={data} onChange={(c) => set({ data: c, origin: "live" })} />}
+      {!loaded && !error && <p role="status">Loading case…</p>}
+      {loaded && <CaseView key={id} item={loaded.data} connection={connection} onChange={set} />}
     </>
   );
 }
