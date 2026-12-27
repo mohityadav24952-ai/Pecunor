@@ -42,6 +42,11 @@ The results of the assistant are not human-checked.
 - PC-0060: version 1 came from the template, because the server could not reach the AI model. Spaces or a new line around the pasted key give
   this message, and the server removes them now. After that, version 2 was written by the AI model, repaired once, and
   passed the fact check. Reject and both drafts are in the audit log.
+- PC-0060, version 3: two repeated sentences were removed by hand, then the version was approved again. Version 2 is kept as "replaced".
+- PC-0003: the AI draft failed the fact check, so the template was used, as planned.
+- PC-0044: written by the AI model, repaired once, all facts correct. The number of flagged payments still stands there twice.
+- Reported by Suraj, not checked again by the assistant: a wrong amount in an edit was refused, an approved report was kept after a restart,
+  and commit `508c103` is live on Render.
 
 ## What the old site did badly, and what changed
 Used like a first-time visitor on desktop and mobile:
@@ -56,7 +61,6 @@ Used like a first-time visitor on desktop and mobile:
 | The trail was cut off on mobile | It fits the screen |
 
 ## Not checked yet
-- Live site: edit and approve a draft, and a restart after an approval.
 - Live site: the login limit and waking a sleeping API.
 - No real first-time visitor has tried the new pages.
 

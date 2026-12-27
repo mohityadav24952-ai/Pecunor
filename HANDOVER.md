@@ -100,7 +100,6 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-Release 2 on the live site: edit and approve a draft, and a restart after an approval.
 On the live site: the login limit and waking a sleeping API. Suraj tested login, note, escalate and an API restart there.
 
 ## 4. How it works
