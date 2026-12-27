@@ -49,11 +49,14 @@ The results of the assistant are not human-checked.
   and commit `508c103` is live on Render.
 
 ## New design (2026-12-27, branch `ui-redesign`)
-Built from the design brief "Design Pecunor UI.pdf". Only `web/` changed: no API, model, data or result was touched.
-- Dark investigation look on all pages, new first page, case page, results page and the eight-step pipeline.
-- New: search by case or account, sorting, counts from the case list, server status in the header, website icon.
-- Checked in a browser with a local API: login, open, draft, edit form, approve, citation, print view. No sideways scroll at 375, 768,
-  1024, 1140, 1440 and 1920 px. Text contrast AA on all pages.
+Only `web/` changed: no API, model, data or result was touched. A first, all-dark version was rejected and replaced.
+- New home page with a real case as the opening, new `/cases` page, new case page, clearer results, how-it-works and tour pages.
+- New: zoom and move the map, select an account, filter by status and shape, pages of 15 cases, a preview of the case.
+- Removed: the server badge in the header, the hero picture and the risk bars. Reasons are in decisions 54 to 60.
+- Checked in a browser with a local API: wrong password, login, note, draft, wrong edit refused, citation, approve, escalate, print
+  view, and the saved demo cases with the API off. No sideways page scroll at 360, 390, 768, 1024, 1366, 1440 and 1920 px. Text
+  contrast AA on all pages (text inside drawings was checked only by eye).
+- Not checked: a real phone, a screen reader, and the live site.
 - Not live until the branch is on `main`. Vercel then updates the site by itself. Render needs no deploy.
 
 ## What the old site did badly, and what changed (Release 2)

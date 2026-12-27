@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { CaseDetails, Results } from "@/lib/types";
@@ -46,7 +46,7 @@ const sleeping = () => {
 
 it("shows demo cases when the server is down", async () => {
   server = sleeping;
-  const { default: Page } = await import("@/app/page");
+  const { default: Page } = await import("@/app/cases/page");
   render(<Page />);
   expect(await screen.findByRole("link", { name: "PC-0001" })).toBeTruthy();
   expect(screen.getByText(/saved demo cases/)).toBeTruthy();
@@ -56,7 +56,7 @@ it("shows the trail and reasons, and switches off actions in demo mode", async (
   server = sleeping;
   const { default: Page } = await import("@/app/case/page");
   render(<Page />);
-  expect(await screen.findByText("Sender paid 6 different accounts")).toBeTruthy();
+  expect((await screen.findAllByText("Sender paid 6 different accounts")).length).toBeGreaterThan(0);
   expect(screen.getByText(/need the live server/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Timeline" }));
   expect(screen.getByRole("img", { name: /time order/ })).toBeTruthy();
@@ -102,7 +102,7 @@ it("never presents sample results as model performance", async () => {
 
 it("finds a case by its account, and offers a way back when nothing matches", async () => {
   server = sleeping;
-  const { default: Page } = await import("@/app/page");
+  const { default: Page } = await import("@/app/cases/page");
   render(<Page />);
   await screen.findByRole("link", { name: "PC-0001" });
   const search = screen.getByLabelText("Search");
@@ -118,9 +118,9 @@ it("adds up the overview from the cases", async () => {
   server = sleeping;
   const { default: Page } = await import("@/app/page");
   render(<Page />);
-  const value = (label: string) => screen.getByText(label, { selector: ".metric dt" }).parentElement!.querySelector(".value")!.textContent;
-  await screen.findByRole("link", { name: "PC-0001" });
-  expect([value("Total cases"), value("New cases"), value("Escalated cases"), value("Flagged amount")]).toEqual(["1", "1", "0", "$900"]);
+  const value = (label: string) => screen.getByText(label, { selector: ".tally dt" }).parentElement!.querySelector("dd")!.textContent;
+  await waitFor(() => expect(value("Cases")).toBe("1"));
+  expect([value("New"), value("Escalated"), value("Flagged payments"), value("Flagged amount")]).toEqual(["1", "0", "1", "$900"]);
 });
 
 it("sorts cases without changing the list it was given", async () => {
@@ -131,10 +131,34 @@ it("sorts cases without changing the list it was given", async () => {
   expect(list.map((c) => c.id)).toEqual(["A", "B"]);
 });
 
-it("shows in the header if the server answers", async () => {
-  server = () => json({ status: "ok" });
+it("shows only the payments of a selected account, with what it received and sent", async () => {
+  server = sleeping;
+  const { default: Page } = await import("@/app/case/page");
+  render(<Page />);
+  fireEvent.click(await screen.findByRole("button", { name: "Accounts" }));
+  fireEvent.click(within(screen.getByRole("table")).getByRole("button", { name: "2_B" }));
+  const panel = screen.getByRole("heading", { name: "2_B" }).parentElement!;
+  expect(panel.textContent).toContain("$1,750 in 2 payments");
+  expect(panel.textContent).toContain("$0 in 0 payments");
+  fireEvent.click(within(panel).getByRole("button", { name: "P1" }));
+  expect(screen.getByRole("heading", { name: "Why payment P1 was flagged" })).toBeTruthy();
+});
+
+it("zooms the money trail and shows it whole again", async () => {
+  server = sleeping;
+  const { default: Page } = await import("@/app/case/page");
+  render(<Page />);
+  const map = await screen.findByRole("img", { name: /Map of 2 payments/ });
+  const whole = map.getAttribute("viewBox");
+  fireEvent.click(screen.getByRole("button", { name: "Zoom in" }));
+  expect(map.getAttribute("viewBox")).not.toBe(whole);
+  fireEvent.keyDown(map.parentElement!, { key: "0" });
+  expect(map.getAttribute("viewBox")).toBe(whole);
+});
+
+it("marks the page of a case as part of the cases, and shows no server badge", async () => {
   const { Header } = await import("@/components/Header");
   render(<Header />);
-  expect(screen.getByText("Connecting")).toBeTruthy();
-  expect(await screen.findByText("Live server")).toBeTruthy();
+  expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/", "/cases", "/tour", "/results", "/how-it-works"]);
+  expect(screen.queryByText(/server/i)).toBeNull();
 });

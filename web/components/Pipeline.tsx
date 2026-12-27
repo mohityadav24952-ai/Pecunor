@@ -1,9 +1,14 @@
-import type { CSSProperties, ReactNode } from "react";
+"use client";
+
+import type { ReactNode } from "react";
 
 import { TrailShape } from "@/components/TrailShape";
+import { useLoad } from "@/components/useLoad";
+import { getResults } from "@/lib/api";
 import { PATTERNS } from "@/lib/patterns";
+import type { Results } from "@/lib/types";
 
-const Drawing = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 160 68" preserveAspectRatio="xMinYMid meet" aria-hidden="true">{children}</svg>;
+const Drawing = ({ children }: { children: ReactNode }) => <svg className="drawing" viewBox="0 0 160 68" preserveAspectRatio="xMinYMid meet" aria-hidden="true">{children}</svg>;
 const rows = (d: string) => <path d={d} />;
 
 const STEPS: { title: string; text: string; picture: ReactNode }[] = [
@@ -40,7 +45,7 @@ const STEPS: { title: string; text: string; picture: ReactNode }[] = [
   {
     title: "Money trail",
     text: "The case is drawn as a map that you can replay. Every flagged payment shows the reasons that raised its risk.",
-    picture: <TrailShape links={PATTERNS["SCATTER-GATHER"]!.links} width={200} height={88} />,
+    picture: <TrailShape links={PATTERNS["SCATTER-GATHER"]!.links} width={160} height={76} />,
   },
   {
     title: "Human investigation",
@@ -49,17 +54,39 @@ const STEPS: { title: string; text: string; picture: ReactNode }[] = [
   },
 ];
 
-/** The eight steps from raw payments to a decision, as one connected line. */
+const count = (n: number) => n.toLocaleString("en-US");
+
+/** One measured number for the steps that have one, from the results file. */
+function facts(r: Results): Record<string, [string, string]> {
+  const { quality: q, case_summary: c } = r;
+  return {
+    ...(q && {
+      "Transaction data": [count(q.raw_rows), `payments between ${count(q.accounts)} accounts`],
+      "Data cleaning": [count(q.duplicates_removed), "exact copies removed"],
+    }),
+    "Machine learning models": [String(Object.keys(r.models).length), "models on the same test"],
+    "Risk scoring": [count(r.daily_budget), "alerts for each day"],
+    ...(c && { "Case grouping": [count(c.cases), `cases from ${count(c.alerts)} test alerts`] }),
+  };
+}
+
+/** The eight steps from raw payments to a decision. */
 export function Pipeline() {
+  const { data } = useLoad("results", getResults);
+  const measured = data && data.data_kind !== "sample" ? facts(data) : {};
   return (
     <ol className="pipeline">
-      {STEPS.map((s, i) => (
-        <li key={s.title} style={{ "--i": i } as CSSProperties}>
-          {s.picture}
-          <strong>{s.title}</strong>
-          <p>{s.text}</p>
-        </li>
-      ))}
+      {STEPS.map((s, i) => {
+        const fact = measured[s.title];
+        return (
+          <li key={s.title}>
+            <span className="step">{i + 1}</span>
+            {s.picture}
+            <div><h3>{s.title}</h3><p>{s.text}</p></div>
+            {fact && <p className="fact"><strong>{fact[0]}</strong>{fact[1]}</p>}
+          </li>
+        );
+      })}
     </ol>
   );
 }

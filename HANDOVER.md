@@ -198,15 +198,17 @@ plain English by `pecunor/reasons.py`. They explain the model, not the crime.
 - Cases are loaded only into an **empty** database, so that investigator work is never lost.
 
 ### 4.9 Dashboard (`web/`)
-Static Next.js export. Pages: Cases, Tour, Case, Model results, How it works.
-- The first page has the hero picture, four counts from the case list, a replay of the highest-risk case, and the case list with
-  search, status filter and sorting (`web/lib/cases.ts`).
-- The header shows if the API answers (`web/components/connection.ts`). Clicking a payment shows only the payments that can
-  belong to the same journey in time.
-- The pages show `web/public/demo` first and change to live data when the API answers. Without live data, actions are off.
-- Look: dark navy with one cyan accent, fonts Geist and Geist Mono. All colours are at the top of `web/app/globals.css`. The print
-  view is black on white. Red means flagged money. Keep the synthetic-data
-  notice, keyboard focus, mobile layout and reduced-motion support.
+Static Next.js export. Pages: Home, Cases, Case, Tour, Model results, How it works.
+- Home (`web/components/home/`) opens with the real money trail of case PC-0003. Below it: all cases by amount and risk, one
+  flagged payment with its reasons, the patterns that the model finds, the way to a decision, and the weak points.
+- Cases (`/cases`) has search, filters by status and shape, sorting, pages and a preview (`web/lib/cases.ts`).
+- Case: the map can be zoomed and moved, and it can be replayed. Clicking a payment shows only the payments that can belong to the
+  same journey in time. Clicking an account shows what it received and sent. Facts and model signals are in separate lists.
+- The pages show `web/public/demo` first and change to live data when the API answers. A short line says when the data is saved
+  demo data. Without live data, actions are off.
+- Look: dark only for the header, the opening, the money trail and the footer. The rest is light. Red means flagged money or an error,
+  teal means selected, blue means a link, amber means caution. Fonts: Hanken Grotesk, and IBM Plex Mono for ids. All colours are at
+  the top of `web/app/globals.css`. Keep the synthetic-data notice, keyboard focus, mobile layout and reduced-motion support.
 - The product name in the interface is in one place: `web/lib/brand.ts`.
 - The results page shows "Not measured yet" while `data_kind` is `sample`. Sample scores stay inside a closed section
   with a warning.
@@ -368,7 +370,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 59 decisions with reasons |
+| `docs/DECISIONS.md` | 60 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

@@ -9,7 +9,7 @@ import type { ModelName, Results } from "@/lib/types";
 
 const W = 520;
 const H = 330;
-const PAD = { left: 52, right: 26, top: 14, bottom: 46 };
+const PAD = { left: 56, right: 28, top: 14, bottom: 54 };
 
 type Series = { name: ModelName; points: [number, number][] };
 type LineProps = {
@@ -34,7 +34,7 @@ export function LineChart({ title, xName, yName, series, served, xMax, xText }: 
       : s.points.reduce((a, b) => (Math.abs(b[0] - at) < Math.abs(a[0] - at) ? b : a));
   return (
     <figure className="chart">
-      <figcaption><strong>{title}</strong></figcaption>
+      <figcaption>{title}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}. ${yName} against ${xName}.`}
         onPointerLeave={() => setAt(null)}
         onPointerMove={(e) => {
@@ -46,10 +46,10 @@ export function LineChart({ title, xName, yName, series, served, xMax, xText }: 
           <g key={v}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="grid" />
             <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end">{percent(v)}</text>
-            <text x={x(v * xMax)} y={H - PAD.bottom + 18} textAnchor="middle">{xText(v * xMax)}</text>
+            <text x={x(v * xMax)} y={H - PAD.bottom + 20} textAnchor="middle">{xText(v * xMax)}</text>
           </g>
         ))}
-        <text x={(W + PAD.left) / 2} y={H - 8} textAnchor="middle">{xName}</text>
+        <text x={(W + PAD.left) / 2} y={H - 8} textAnchor="middle" className="axis">{xName}</text>
         {at !== null && <line x1={x(at)} x2={x(at)} y1={PAD.top} y2={H - PAD.bottom} className="cursor" />}
         {series.map((s) => (
           <g key={s.name}>
@@ -120,25 +120,22 @@ export function PatternBars({ results }: { results: Results }) {
   );
 }
 
-/** PR-AUC of each model with its 95% interval. The table below it has the same values. */
-export function IntervalChart({ results }: { results: Results }) {
-  const rows = MODEL_ORDER.map((name) => ({ name, ci: results.bootstrap.values[`pr_auc/${name}`]?.ci95 }));
-  const top = Math.max(0.05, ...rows.map((r) => Math.max(results.models[r.name].pr_auc.mean, r.ci?.[1] ?? 0)));
+/** Upper end of the scale that all PR-AUC intervals share. */
+export const intervalTop = (results: Results) =>
+  Math.max(0.05, ...MODEL_ORDER.map((m) => Math.max(results.models[m].pr_auc.mean, results.bootstrap.values[`pr_auc/${m}`]?.ci95[1] ?? 0)));
+
+/** PR-AUC as a dot and its 95% interval as a bar, in one table cell. */
+export function Interval({ results, name }: { results: Results; name: ModelName }) {
+  const top = intervalTop(results);
   const at = (v: number) => `${Math.min((v / top) * 100, 100)}%`;
+  const ci = results.bootstrap.values[`pr_auc/${name}`]?.ci95;
+  const { colour } = MODELS[name];
   return (
-    <div className="intervals" role="img" aria-label="PR-AUC of each model with its 95% interval. The table below has the values.">
-      {rows.map(({ name, ci }) => (
-        <div className="interval" key={name}>
-          <span className={name === results.served_model ? "served-name" : undefined}>{MODELS[name].name}</span>
-          <div className="track">
-            {ci && <i style={{ left: at(ci[0]), width: `calc(${at(ci[1])} - ${at(ci[0])})`, background: MODELS[name].colour }} />}
-            <b style={{ left: at(results.models[name].pr_auc.mean), background: MODELS[name].colour }} />
-          </div>
-          <span className="number">{results.models[name].pr_auc.mean.toFixed(3)}</span>
-        </div>
-      ))}
-      <p className="quiet">Dot: PR-AUC, mean over training seeds. Bar: 95% interval. Higher is better.</p>
-    </div>
+    <span className="track" title={ci && `95% interval ${ci[0].toFixed(3)} to ${ci[1].toFixed(3)}`}>
+      {ci && <i style={{ left: at(ci[0]), width: `calc(${at(ci[1])} - ${at(ci[0])})`, background: colour }} />}
+      <b style={{ left: at(results.models[name].pr_auc.mean), background: colour }} />
+      {ci && <span className="sr-only">{ci[0].toFixed(3)} to {ci[1].toFixed(3)}</span>}
+    </span>
   );
 }
 

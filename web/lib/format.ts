@@ -1,12 +1,12 @@
 import type { ModelName, Status } from "./types";
 
-/** Checked for colour blindness on the dark background. Red is not used, because it means flagged money. */
+/** Checked for colour blindness on the white background. Red is not used, because it means flagged money. */
 export const MODELS: Record<ModelName, { name: string; colour: string }> = {
-  rules: { name: "Rules", colour: "#8b99ab" },
-  logistic: { name: "Logistic Regression", colour: "#c98500" },
-  lgbm_tabular: { name: "LightGBM, tabular", colour: "#3f74e8" },
-  lgbm_graph: { name: "LightGBM, tabular and graph", colour: "#22a7c4" },
-  gnn: { name: "Graph neural network", colour: "#a06be0" },
+  rules: { name: "Rules", colour: "#7b8794" },
+  logistic: { name: "Logistic Regression", colour: "#c07c10" },
+  lgbm_tabular: { name: "LightGBM, tabular", colour: "#3d63c8" },
+  lgbm_graph: { name: "LightGBM, tabular and graph", colour: "#009189" },
+  gnn: { name: "Graph neural network", colour: "#8b4fc0" },
 };
 export const MODEL_ORDER = Object.keys(MODELS) as ModelName[];
 
@@ -19,6 +19,10 @@ export const STATUS_TEXT: Record<Status, string> = {
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 export const money = (value: number) => usd.format(value);
+
+const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
+/** "$79.8M", where there is no room for the full amount. */
+export const shortMoney = (value: number) => short.format(value);
 
 export const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
 

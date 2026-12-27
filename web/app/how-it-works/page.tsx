@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "How it works" };
 export default function HowItWorksPage() {
   return (
     <>
-      <div className="band question split">
+      <div className="band split">
         <div>
         <h1>One payment looks normal. The path of the money does not.</h1>
         <p>
@@ -25,7 +25,7 @@ export default function HowItWorksPage() {
         <Pipeline />
       </section>
       <section>
-        <h2>Eight shapes of laundering</h2>
+        <h2 id="patterns">Eight shapes of laundering</h2>
         <p>The IBM dataset names these patterns. The results page shows how many payments of each one are found.</p>
         <ul className="gallery">
           {Object.values(PATTERNS).map((p) => (
@@ -37,12 +37,14 @@ export default function HowItWorksPage() {
           ))}
         </ul>
       </section>
-      <div className="columns text">
+      <div className="findings">
       <section>
         <h2>How to read a case</h2>
         <p>
-          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Dashed blue lines are other
-          payments of the same accounts, shown for context. Press Replay to see the payments in order. Select a line to see why the payment was flagged and which other payments can belong to the same journey.
+          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Dashed lines are other
+          payments of the same accounts, shown for context.
+          Press Replay to see the payments in order. Select a payment to see why it was flagged and which other payments can belong to the
+          same journey. Select an account to see what it received and sent.
         </p>
         <p>
           Risk is an estimate of the chance that a payment is laundering. The reasons show what raised the score. They are
@@ -50,8 +52,8 @@ export default function HowItWorksPage() {
         </p>
       </section>
       <section>
-        <h2>Limits</h2>
-        <ul className="steps">
+        <h2 id="limits">Limits</h2>
+        <ul className="bullets">
           <li>All data is synthetic. Results on real bank data could be very different.</li>
           <li>Most flagged payments can still be normal, because laundering is very rare.</li>
           <li>New laundering methods that are not in the training data can be missed.</li>
@@ -60,7 +62,7 @@ export default function HowItWorksPage() {
       </section>
       </div>
       <section>
-        <h2>Data and credit</h2>
+        <h2 id="credit">Data and credit</h2>
         <p>
           The research data is{" "}
           <a href="https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml">

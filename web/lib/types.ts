@@ -60,6 +60,8 @@ export type Results = {
     values: Record<string, { value: number; ci95: [number, number] }>;
     pattern_transactions: Record<string, number>;
   };
+  quality?: { raw_rows: number; duplicates_removed: number; accounts: number };
+  case_summary?: { alerts: number; cases: number; cases_with_laundering: number };
   tail_probe: {
     rows: number;
     laundering_share?: number;

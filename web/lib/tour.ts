@@ -14,7 +14,7 @@ export function tourSteps(payments: Transaction[]): Step[] {
   return [
     {
       title: "Each line is a payment",
-      text: `This case has ${payments.length} payments. Solid red lines are the ones the model flagged. Dashed blue lines are other payments of the same accounts. A thicker red line is a larger amount.`,
+      text: `This case has ${payments.length} payments. Solid red lines are the ones the model flagged. Dashed lines are other payments of the same accounts. A thicker red line is a larger amount.`,
       show: payments.map((_, i) => i + 1),
     },
     {

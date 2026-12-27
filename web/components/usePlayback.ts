@@ -12,10 +12,9 @@ export const motionAllowed = () =>
  * Replay payments one by one. Each payment has two ticks: it moves, then it rests.
  * With reduced motion the replay still works, but payments appear without movement.
  */
-export function usePlayback(count: number, autoplay: boolean) {
-  const [auto] = useState(() => autoplay && motionAllowed());
-  const [tick, setTick] = useState(auto ? 0 : count * 2);
-  const [playing, setPlaying] = useState(auto);
+export function usePlayback(count: number) {
+  const [tick, setTick] = useState(count * 2);
+  const [playing, setPlaying] = useState(false);
   const running = playing && tick < count * 2;
 
   useEffect(() => {

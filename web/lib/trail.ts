@@ -5,7 +5,7 @@ export type MapLayout = { points: Map<string, Point>; width: number; height: num
 type Link = { source: string; target: string; time?: string };
 
 const COLUMN = 220;
-const ROW = 86;
+const ROW = 66;
 const MARGIN = 62;
 const RADIUS = 17; // lines stop here, just outside the account mark
 /** Length of an arrow head. Lines stop this much earlier, so a thick line never hides its arrow. */
@@ -17,7 +17,7 @@ const LAST_COLUMN = 6;
  * Place accounts in columns, so money moves from left to right.
  * An account moves to the right of everyone who paid it, until it starts to pay others. Loops then point back left.
  */
-export function layoutMap(accounts: Pick<Account, "id">[], payments: Link[]): MapLayout {
+export function layoutMap(accounts: Pick<Account, "id">[], payments: Link[], columnWidth = COLUMN): MapLayout {
   const links = [...payments]
     .sort((a, b) => (a.time ?? "").localeCompare(b.time ?? ""))
     .filter((t) => t.source !== t.target);
@@ -55,9 +55,9 @@ export function layoutMap(accounts: Pick<Account, "id">[], payments: Link[]): Ma
     };
     const ids = [...(columns.get(c) ?? [])].sort((a, b) => pull(a) - pull(b));
     const top = (height - (ids.length - 1) * ROW) / 2;
-    ids.forEach((id, i) => points.set(id, { x: MARGIN + position * COLUMN, y: top + i * ROW }));
+    ids.forEach((id, i) => points.set(id, { x: MARGIN + position * columnWidth, y: top + i * ROW }));
   });
-  return { points, width: MARGIN * 2 + Math.max(0, used.length - 1) * COLUMN, height };
+  return { points, width: MARGIN * 2 + Math.max(0, used.length - 1) * columnWidth, height };
 }
 
 /** Smooth line between two accounts. `bend` keeps repeated payments apart from each other. */
@@ -77,6 +77,16 @@ export function curve(from: Point, to: Point, bend: number, { radius, arrow, lif
   // Money that goes back to an earlier account takes a high road, so it is easy to see.
   const rise = way < 0 ? -lift - bend : bend;
   return `M ${start} ${from.y} C ${middle} ${from.y + rise}, ${middle} ${to.y + rise}, ${end} ${to.y}`;
+}
+
+/** A point on a line made by `curve`, from 0 (sender) to 1 (receiver). */
+export function pointOn(d: string, at: number): Point {
+  const n = (d.match(/-?[\d.]+/g) ?? []).map(Number);
+  const [x0 = 0, y0 = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0] = n;
+  if (d.includes("c")) return { x: x0 + 9, y: y0 - 40 }; // a loop back to the same account
+  const u = 1 - at;
+  const mix = (a: number, b: number, c: number, e: number) => u ** 3 * a + 3 * u * u * at * b + 3 * u * at * at * c + at ** 3 * e;
+  return { x: mix(x0, x1, x2, x3), y: mix(y0, y1, y2, y3) };
 }
 
 /** Repeated payments between the same two accounts get different bends. */
@@ -120,3 +130,27 @@ export function journey(transactions: Transaction[], id: string): Set<string> {
   walk((at, t) => t.source === at.target && t.time > at.time);
   return found;
 }
+
+/** The account that flagged money enters and leaves, if there is one. */
+export function middleAccount(payments: Transaction[]): string | undefined {
+  const flagged = payments.filter((t) => t.flagged && t.source !== t.target);
+  const worth = (id: string) => flagged.reduce((s, t) => (t.source === id || t.target === id ? s + t.amount_usd : s), 0);
+  return [...new Set(flagged.map((t) => t.source))]
+    .filter((id) => flagged.some((a) => a.target === id && flagged.some((b) => b.source === id && b.time >= a.time)))
+    .sort((a, b) => worth(b) - worth(a))[0];
+}
+
+export type AccountTotals = { id: string; role: Account["role"]; received: number; sent: number; in: number; out: number; flagged: number };
+
+/** What each account received and sent inside this case. */
+export function accountTotals(accounts: Account[], payments: Transaction[]): AccountTotals[] {
+  const sum = (list: Transaction[]) => list.reduce((s, t) => s + t.amount_usd, 0);
+  return accounts.map(({ id, role }) => {
+    const [into, outOf] = [payments.filter((t) => t.target === id), payments.filter((t) => t.source === id)];
+    const flagged = payments.filter((t) => t.flagged && (t.source === id || t.target === id)).length;
+    return { id, role, received: sum(into), sent: sum(outOf), in: into.length, out: outOf.length, flagged };
+  }).sort((a, b) => b.flagged - a.flagged || b.received + b.sent - a.received - a.sent);
+}
+
+/** Short account label. The full number is in the tables. */
+export const shortId = (id: string) => (id.length > 8 ? `…${id.slice(-6)}` : id);

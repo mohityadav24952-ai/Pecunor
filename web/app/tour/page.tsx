@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { TrailMap } from "@/components/MoneyTrail";
+import { type DrawProps, drawMap } from "@/components/TrailMap";
 import { useLoad } from "@/components/useLoad";
+import { useViewport } from "@/components/Viewport";
 import { getDemoCase } from "@/lib/api";
 import { TOUR_CASE, tourSteps } from "@/lib/tour";
 import type { Transaction } from "@/lib/types";
+
+function TourMap({ labelled, ...parts }: DrawProps & { labelled: boolean }) {
+  const { content, ...size } = drawMap(parts);
+  return useViewport({ ...size, className: labelled ? "labelled" : "", children: content }).drawing;
+}
 
 export default function TourPage() {
   const { data, error } = useLoad("tour", () => getDemoCase(TOUR_CASE));
@@ -32,16 +38,17 @@ export default function TourPage() {
     <div className="band tour">
       <div className="tour-top">
         <h1>Follow the money in one case</h1>
-        <Link href="/">Skip the tour</Link>
+        <Link href="/cases">Skip the tour</Link>
       </div>
       {error && <p className="message error" role="alert">The tour could not be loaded. Reload the page to try again.</p>}
-      <div className="tour-body">
-        <div className="trail" tabIndex={0} role="group" aria-label="Money trail, scrollable">
-          {data && step && <TrailMap key={at} accounts={data.accounts} transactions={data.transactions} state={state} moving={null} />}
+      <div className="board with-side">
+        <div className="board-main">
+          {data && step && <TourMap key={at} accounts={data.accounts} transactions={data.transactions} state={state} moving={null} labelled={!all} />}
         </div>
         {step && (
-          <div className="tour-step">
-            <p className="quiet">Step {at + 1} of {steps.length}</p>
+          <div className="board-side">
+            <div className="steps-bar" aria-hidden="true">{steps.map((s, i) => <span key={s.title} className={i <= at ? "on" : ""} />)}</div>
+            <p className="quiet small">Step {at + 1} of {steps.length}</p>
             <h2 ref={heading} tabIndex={-1}>{step.title}</h2>
             <p>{step.text}</p>
             <div className="actions">
@@ -51,7 +58,6 @@ export default function TourPage() {
               {at > 0 && <button onClick={() => go(at - 1)}>Back</button>}
               {last && <button onClick={() => go(0)}>Start again</button>}
             </div>
-            <p className="tour-dots" aria-hidden="true">{steps.map((s, i) => <span key={s.title} className={i <= at ? "on" : ""} />)}</p>
           </div>
         )}
       </div>
