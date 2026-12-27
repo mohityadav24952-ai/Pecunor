@@ -162,3 +162,14 @@ it("marks the page of a case as part of the cases, and shows no server badge", a
   expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/", "/cases", "/tour", "/results", "/how-it-works"]);
   expect(screen.queryByText(/server/i)).toBeNull();
 });
+
+it("changes to night colours and remembers it", async () => {
+  const { ThemeButton } = await import("@/components/ThemeButton");
+  render(<ThemeButton />);
+  const button = screen.getByRole("button", { name: "Night mode", pressed: false });
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  expect([document.documentElement.dataset.theme, localStorage.getItem("theme")]).toEqual(["dark", "dark"]);
+  fireEvent.click(button);
+  expect([document.documentElement.dataset.theme, localStorage.getItem("theme")]).toEqual(["light", "light"]);
+});

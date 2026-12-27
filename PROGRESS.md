@@ -56,8 +56,10 @@ Only `web/` changed: no API, model, data or result was touched. A first, all-dar
 - Checked in a browser with a local API: wrong password, login, note, draft, wrong edit refused, citation, approve, escalate, print
   view, and the saved demo cases with the API off. No sideways page scroll at 360, 390, 768, 1024, 1366, 1440 and 1920 px. Text
   contrast AA on all pages (text inside drawings was checked only by eye).
-- Not checked: a real phone, a screen reader, and the live site.
-- Not live until the branch is on `main`. Vercel then updates the site by itself. Render needs no deploy.
+- Not checked: a real phone, a screen reader, and a login on the live site with the new design.
+- Live since 2026-12-27 (commit `666c9a7`). All pages, the live data and the report of PC-0060 were checked on the live site.
+- Added after that: a day and night button (decision 61). Checked locally in night mode: text contrast on all pages, print, 360, 390 and
+  1440 px.
 
 ## What the old site did badly, and what changed (Release 2)
 Used like a first-time visitor on desktop and mobile:
@@ -81,7 +83,7 @@ Used like a first-time visitor on desktop and mobile:
    `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
 
 ## Exact next command
-Put `ui-redesign` on `main` after a person has agreed, then look at the live site on a phone. After that, a person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
+Look at the live site on a phone, in day and night mode. After that, a person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
 `docs/EVALUATION.md`.
 
 The Kaggle output is in `outputs\hi_small` on the laptop that made the first update. It is not in Git, so keep a copy of

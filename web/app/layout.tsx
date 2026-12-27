@@ -18,9 +18,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#101722" };
 
+/** Runs before the first paint, so a visitor with night mode never sees a white flash. */
+const SAVED_THEME = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The script changes the attribute before React starts, so React must not complain about the difference.
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SAVED_THEME }} />
+      </head>
       <body>
         <a className="skip" href="#content">Skip to content</a>
         <Header />

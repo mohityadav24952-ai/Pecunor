@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { ThemeButton } from "@/components/ThemeButton";
 import { BRAND } from "@/lib/brand";
 
 /** The first two are the work itself. The others explain it, so they stand apart on the right. */
@@ -32,6 +33,7 @@ export function Header() {
             <Link key={href} href={href} className={href === "/results" ? "aside" : undefined} aria-current={current === href ? "page" : undefined}>{name}</Link>
           ))}
         </nav>
+        <ThemeButton />
       </div>
     </header>
   );

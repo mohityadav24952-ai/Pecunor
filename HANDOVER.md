@@ -206,9 +206,11 @@ Static Next.js export. Pages: Home, Cases, Case, Tour, Model results, How it wor
   same journey in time. Clicking an account shows what it received and sent. Facts and model signals are in separate lists.
 - The pages show `web/public/demo` first and change to live data when the API answers. A short line says when the data is saved
   demo data. Without live data, actions are off.
-- Look: dark only for the header, the opening, the money trail and the footer. The rest is light. Red means flagged money or an error,
+- Look (day): dark only for the header, the opening, the money trail and the footer. The rest is light. Red means flagged money or an error,
   teal means selected, blue means a link, amber means caution. Fonts: Hanken Grotesk, and IBM Plex Mono for ids. All colours are at
   the top of `web/app/globals.css`. Keep the synthetic-data notice, keyboard focus, mobile layout and reduced-motion support.
+- Night mode: `web/components/ThemeButton.tsx` sets `data-theme` on `<html>`, and a small script in `web/app/layout.tsx` applies the
+  saved choice before the page is drawn. A new colour needs a day and a night value. Check both modes after each design change.
 - The product name in the interface is in one place: `web/lib/brand.ts`.
 - The results page shows "Not measured yet" while `data_kind` is `sample`. Sample scores stay inside a closed section
   with a warning.
@@ -370,7 +372,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 60 decisions with reasons |
+| `docs/DECISIONS.md` | 61 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

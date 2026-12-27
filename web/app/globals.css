@@ -1,5 +1,6 @@
 /* Design tokens.
-   Dark ink is only for the evidence: the header, the opening of a page and the money trail. Reading and tables are on light.
+   By day, dark ink is only for the evidence: the header, the opening of a page and the money trail. Reading and tables are on light.
+   Night mode uses the dark colours everywhere. The printed report is always on white.
    Red: flagged money and errors. Teal: what is selected. Blue: links. Amber: caution. Nothing else has a colour. */
 :root {
   --page: #eef1f4;
@@ -19,6 +20,11 @@
   --amber-soft: #f8efdf;
   --on-ink: #ffffff;
   --plain-line: #8797a6;
+  --series-rules: #7b8794;
+  --series-logistic: #c07c10;
+  --series-tabular: #3d63c8;
+  --series-graph: #009189;
+  --series-gnn: #8b4fc0;
 
   --sans: "Hanken Grotesk Variable", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -29,25 +35,38 @@
   color-scheme: light;
 }
 
-.header, .data-note, .band, .board, .footer {
-  --page: #101722;
-  --surface: #131e2b;
-  --raised: #1c2a39;
-  --ink: #f1f4f7;
-  --quiet: #a8b5c3;
-  --line: #2a3949;
-  --line-strong: #3d4f61;
-  --control: #6d8094;
-  --accent: #6cc3c0;
-  --accent-soft: #1e3b42;
-  --link: #a3bfee;
-  --flag: #ee706b;
-  --flag-soft: #3a2630;
-  --amber: #e7ae63;
-  --amber-soft: #342c22;
-  --on-ink: #131e2b;
-  --plain-line: #8396a9;
-  color: var(--ink);
+@media screen {
+  :root[data-theme="dark"], .header, .data-note, .band, .board, .footer {
+    --page: #101722;
+    --surface: #131e2b;
+    --raised: #1c2a39;
+    --ink: #f1f4f7;
+    --quiet: #a8b5c3;
+    --line: #2a3949;
+    --line-strong: #3d4f61;
+    --control: #6d8094;
+    --accent: #6cc3c0;
+    --accent-soft: #1e3b42;
+    --link: #a3bfee;
+    --flag: #ee706b;
+    --flag-soft: #3a2630;
+    --amber: #e7ae63;
+    --amber-soft: #342c22;
+    --on-ink: #131e2b;
+    --plain-line: #8396a9;
+    color: var(--ink);
+  }
+  :root[data-theme="dark"] {
+    --surface: #182433; /* a little lighter than the opening, so tables and reports stand apart */
+    --raised: #1f2e3f;
+    --accent-soft: #193239; /* red text on a selected row needs 4.5:1 */
+    --series-rules: #8a97a5;
+    --series-logistic: #c98a1f;
+    --series-tabular: #6d92f0;
+    --series-graph: #1fa89c;
+    --series-gnn: #a874dc;
+    color-scheme: dark;
+  }
 }
 
 /* Base */
@@ -100,6 +119,11 @@ html { background: #101722; } /* under the footer on a tall screen */
 .header nav a:hover { color: var(--ink); }
 .header nav a[aria-current="page"] { color: var(--ink); font-weight: 560; box-shadow: inset 0 -2px var(--accent); }
 .header nav .aside { margin-left: auto; }
+.theme { align-self: center; width: 2.5rem; margin: 0 -0.6rem 0 -1rem; padding: 0; border-color: transparent; color: var(--quiet); }
+.theme:hover:not(:disabled) { border-color: transparent; color: var(--ink); }
+.theme svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun, [data-theme="dark"] .theme .moon { display: none; }
+[data-theme="dark"] .theme .sun { display: block; }
 .data-note { max-width: none; margin: 0; padding-block: 0.35rem; background: var(--surface); border-block: 1px solid var(--line); color: var(--quiet); font-size: var(--small); }
 /* The shadow closes the thin light line that rounding leaves at both edges. */
 .footer { background: var(--page); box-shadow: 0 0 0 1px var(--page); padding-block: 2.25rem; font-size: var(--small); color: var(--quiet); }
@@ -377,7 +401,7 @@ th[aria-sort="ascending"] button.sort::after { border-top: 0; border-bottom: 4px
 .paper header + .quiet, .paper form { margin-top: 1rem; }
 .paper header .quiet { margin-bottom: 0.6rem; font-size: 0.94rem; }
 .stamp { display: inline-block; margin: 0 0.8rem 0.5rem 0; padding: 0.15rem 0.65rem; border: 1.5px dashed var(--amber); border-radius: 3px; font-weight: 600; color: var(--amber); }
-.approved .stamp { border: 1.5px solid var(--accent); background: var(--accent); color: #fff; }
+.approved .stamp { border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-ink); }
 .rejected .stamp { border: 1.5px solid var(--quiet); color: var(--quiet); }
 .origin { display: inline-block; margin-bottom: 0.5rem; font-weight: 560; }
 .report-text ul { margin: 0; padding: 0; list-style: none; }
@@ -385,7 +409,7 @@ th[aria-sort="ascending"] button.sort::after { border-top: 0; border-bottom: 4px
 .report-text h3 { margin-top: 1.2rem; }
 .cites { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; vertical-align: baseline; }
 button.cite { min-height: 1.6rem; min-width: 1.75rem; padding: 0 0.4rem; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--raised); color: var(--link); font-size: var(--small); font-weight: 560; }
-button.cite:hover:not(:disabled), button.cite[aria-expanded="true"] { background: var(--link); border-color: var(--link); color: #fff; }
+button.cite:hover:not(:disabled), button.cite[aria-expanded="true"] { background: var(--link); border-color: var(--link); color: var(--on-ink); }
 .cite-text { align-self: center; font-size: var(--small); color: var(--quiet); }
 .source { display: grid; gap: 0.3rem; margin: 0.6rem 0 0.3rem; padding: 0.8rem 1rem; background: var(--raised); border-left: 3px solid var(--link); }
 .source-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.4rem; }
@@ -394,7 +418,7 @@ button.cite:hover:not(:disabled), button.cite[aria-expanded="true"] { background
 .checked strong { display: block; color: var(--ink); font-weight: 600; }
 .progress { margin: 0 0 1rem; padding: 0; list-style: none; }
 .progress li { display: flex; align-items: center; gap: 0.7rem; padding: 0.3rem 0; }
-.progress li::before { content: "✓"; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.8rem; }
+.progress li::before { content: "✓"; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--accent); color: var(--on-ink); font-size: 0.8rem; }
 .progress .now { font-weight: 600; }
 .progress .now::before { content: ""; background: none; border: 3px solid var(--accent); }
 .edit-row { display: grid; gap: 0.3rem; }
@@ -547,7 +571,8 @@ summary { padding-block: 0.5rem; font-weight: 560; cursor: pointer; }
 @media (max-width: 760px) {
   .header-inner { flex-wrap: wrap; gap: 0 1rem; }
   .brand { padding-top: 0.6rem; }
-  .header nav { flex: 1 0 100%; justify-content: space-between; gap: 0.75rem; }
+  .theme { order: 1; margin: 0.35rem -0.6rem 0 auto; min-height: 2.2rem; }
+  .header nav { order: 2; flex: 1 0 100%; justify-content: space-between; gap: 0.75rem; }
   .header nav a { min-height: 2.6rem; font-size: 0.92rem; }
   .header nav .aside { margin-left: 0; }
   /* These drawings shrink with the page, so their text has to grow. */
