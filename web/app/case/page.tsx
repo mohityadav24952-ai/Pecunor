@@ -52,10 +52,10 @@ function PaymentTable({ items, selected, onSelect }: { items: Transaction[]; sel
         <tbody>
           {items.map((t, i) => (
             <tr key={t.tx_id} className={t.tx_id === selected ? "selected" : undefined}>
-              <td>P{i + 1}</td>
+              <td className="mono">P{i + 1}</td>
               <td><button className="link" aria-pressed={t.tx_id === selected} onClick={() => onSelect(t.tx_id)}>{time(t.time)}</button></td>
-              <td>{t.source}</td>
-              <td>{t.target}</td>
+              <td className="mono">{t.source}</td>
+              <td className="mono">{t.target}</td>
               <td className="number">{money(t.amount_usd)}</td>
               <td>{t.payment_format}</td>
               <td className={t.flagged ? "flag-text" : "quiet"}>{t.risk === null ? "Context" : riskText(t.risk)}</td>
@@ -100,11 +100,11 @@ function CaseView({ item, connection, onChange }: ViewProps) {
   };
   return (
     <>
-      <div className="band">
-        <p className="back"><Link href="/">All cases</Link></p>
+      <div className="band case-page">
+        <Link className="back" href="/">Back to all cases</Link>
         <div className="case-head">
           <div>
-            <h1>Case {item.id}</h1>
+            <div className="case-title"><h1>Case {item.id}</h1><Status value={item.status} /></div>
             <p>
               {plural(item.flagged_count, "flagged payment")} worth {money(item.total_usd)}, across{" "}
               {plural(item.accounts.length, "account")} in {span(item.first_time, item.last_time)}.
@@ -112,27 +112,31 @@ function CaseView({ item, connection, onChange }: ViewProps) {
             </p>
           </div>
           <dl className="facts">
-            <div><dt>Status</dt><dd><Status value={item.status} /></dd></div>
-            <div><dt>Risk</dt><dd><Risk value={item.risk} /></dd></div>
-            <div><dt>First payment</dt><dd>{time(item.first_time)}</dd></div>
-            <div><dt>Last payment</dt><dd>{time(item.last_time)}</dd></div>
+            <div><dt>Highest risk</dt><dd><Risk value={item.risk} /></dd></div>
+            <div><dt>Flagged amount</dt><dd className="mono flag-text">{money(item.total_usd)}</dd></div>
+            <div><dt>Flagged payments</dt><dd className="mono">{item.flagged_count} of {item.transactions.length}</dd></div>
+            <div><dt>Accounts</dt><dd className="mono">{item.accounts.length}</dd></div>
+            <div><dt>First payment (UTC)</dt><dd className="mono">{time(item.first_time)}</dd></div>
+            <div><dt>Last payment (UTC)</dt><dd className="mono">{time(item.last_time)}</dd></div>
           </dl>
         </div>
         <div className="desk">
-          <section aria-labelledby="trail-title" id="trail">
+          <section className="panel" aria-labelledby="trail-title" id="trail">
             <h2 id="trail-title">Money trail</h2>
             <MoneyTrail accounts={item.accounts} transactions={item.transactions} selected={payment.tx_id} focused={focused}
               onSelect={choose} onShowAll={() => setFocused(false)} />
           </section>
-          <section aria-labelledby="payment-title" aria-live="polite">
+          <section className="panel" aria-labelledby="payment-title" aria-live="polite">
             <h2 id="payment-title">{payment.flagged ? `Why payment P${number} was flagged` : `Payment P${number} was not flagged`}</h2>
             <p className="amount">{money(payment.amount_usd)}</p>
             {fromReport && <p><a href="#report">Back to the report</a></p>}
             <dl className="pairs">
-              <div><dt>From</dt><dd>{payment.source}</dd></div>
-              <div><dt>To</dt><dd>{payment.target}</dd></div>
-              <div><dt>Time</dt><dd>{time(payment.time)} UTC</dd></div>
+              <div><dt>From</dt><dd className="mono">{payment.source}</dd></div>
+              <div><dt>To</dt><dd className="mono">{payment.target}</dd></div>
+              <div><dt>Time</dt><dd className="mono">{time(payment.time)} UTC</dd></div>
+              <div><dt>Type</dt><dd>{payment.payment_format}, {payment.currency}</dd></div>
               <div><dt>Risk</dt><dd>{payment.risk === null ? "Not flagged, shown for context" : riskText(payment.risk)}</dd></div>
+              <div><dt>Payment ID</dt><dd className="mono">{payment.tx_id}</dd></div>
             </dl>
             {payment.reasons.length > 0 && <Reasons payment={payment} />}
           </section>

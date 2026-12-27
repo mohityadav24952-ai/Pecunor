@@ -1,6 +1,7 @@
 "use client";
 
 import { curves, IntervalChart, LineChart, PatternBars } from "@/components/Charts";
+import { Metric } from "@/components/Metric";
 import { TrailShape } from "@/components/TrailShape";
 import { useLoad } from "@/components/useLoad";
 import { getResults } from "@/lib/api";
@@ -29,8 +30,8 @@ function Table({ results }: { results: Results | null }) {
           {MODEL_ORDER.map((name) => {
             const m = results?.models[name];
             return (
-              <tr key={name}>
-                <th scope="row">{MODELS[name].name}</th>
+              <tr key={name} className={results?.served_model === name ? "served" : undefined}>
+                <th scope="row">{MODELS[name].name}{results?.served_model === name && <span className="tag">Used on this site</span>}</th>
                 {(["pr_auc", "f1", "budget_precision", "budget_recall"] as const).map((k) => (
                   <td key={k} className="number">{m ? show(m[k], m.seeds) : MISSING}</td>
                 ))}
@@ -40,6 +41,25 @@ function Table({ results }: { results: Results | null }) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** What an interval says in words. Zero inside it means that chance can explain the difference. */
+const verdict = ([low, high]: [number, number]) => (low > 0 ? "Clear gain" : high < 0 ? "Clear loss" : "No clear difference");
+
+function Overview({ results }: { results: Results }) {
+  const m = results.models[results.served_model];
+  const seeds = `Mean of ${m.seeds} training seeds`;
+  return (
+    <section>
+      <h2>The model on this site: {MODELS[results.served_model].name}</h2>
+      <dl className="metrics">
+        <Metric label="PR-AUC" value={m.pr_auc.mean.toFixed(3)} note={`From 0 to 1. ${seeds}`} />
+        <Metric label="F1" value={m.f1.mean.toFixed(3)} note="Balance of precision and recall, from 0 to 1" />
+        <Metric label="Precision at budget" value={percent(m.budget_precision.mean, 1)} note={`Correct alerts, at ${results.daily_budget} a day`} />
+        <Metric label="Recall at budget" value={percent(m.budget_recall.mean, 1)} note={`Laundering found, at ${results.daily_budget} alerts a day`} />
+      </dl>
+    </section>
   );
 }
 
@@ -73,6 +93,7 @@ function Report({ results }: { results: Results }) {
                 <th scope="col">Change</th>
                 <th scope="col" className="number">PR-AUC difference</th>
                 <th scope="col" className="number">95% interval</th>
+                <th scope="col">Conclusion</th>
               </tr>
             </thead>
             <tbody>
@@ -83,6 +104,7 @@ function Report({ results }: { results: Results }) {
                     <th scope="row">{text}</th>
                     <td className="number">{d ? `${d.value >= 0 ? "+" : "−"}${Math.abs(d.value).toFixed(3)}` : MISSING}</td>
                     <td className="number">{d ? `${d.ci95[0].toFixed(3)} to ${d.ci95[1].toFixed(3)}` : MISSING}</td>
+                    <td>{d ? verdict(d.ci95) : MISSING}</td>
                   </tr>
                 );
               })}
@@ -92,8 +114,8 @@ function Report({ results }: { results: Results }) {
         <p className="quiet">If an interval includes zero, the data does not show a clear difference.</p>
       </section>
       <section className="chart-grid">
-        <LineChart title="Precision and recall" xName="Recall" yName="Precision" series={pr} xMax={1} xText={(v) => percent(v)} />
-        <LineChart title="Laundering found by team size" xName="Alerts per day" yName="Recall" series={budget} xMax={most}
+        <LineChart title="Precision and recall" xName="Recall" yName="Precision" series={pr} served={results.served_model} xMax={1} xText={(v) => percent(v)} />
+        <LineChart title="Laundering found by team size" xName="Alerts per day" yName="Recall" series={budget} served={results.served_model} xMax={most}
           xText={(v) => Math.round(v).toLocaleString("en-US")} />
       </section>
       <section>
@@ -185,15 +207,18 @@ export default function ResultsPage() {
       </div>
       {error && <p className="message error" role="alert">Results could not be loaded. Reload the page to try again.</p>}
       {!data && !error && <p role="status">Loading results…</p>}
+      {data && !sample && <Overview results={data} />}
       {data && !sample && <Weaknesses results={data} />}
       {data && (
-        <section>
+        <section className="columns">
+          <div>
           <h2>Does graph information help?</h2>
           <Answer results={sample ? null : data} />
           <p>
             Five models are compared, from simple rules to a graph neural network. The test data was opened only once, after all
             settings were fixed. {WORDS.prAuc}
           </p>
+          </div>
           <div className="views">
             <figure>
               <TrailShape links={ALONE} width={280} height={56} zoom={1} />

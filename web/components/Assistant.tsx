@@ -155,6 +155,8 @@ function originText(d: Draft): string {
   return `Template report, not written by AI. ${d.why_template}`;
 }
 
+const ORIGINS = { model: "AI draft", template: "Template, no AI", edited: "Edited by a person" };
+
 type Props = {
   item: CaseDetails;
   connection: Connection;
@@ -227,7 +229,7 @@ export function Assistant({ item, connection, loggedIn, onPayment, onSaved, onLo
       {draft && !steps && (
         <article className={`paper ${draft.state}`}>
           <header>
-            <p className="stamp">{stateText(draft)}</p>
+            <p className="stamp">{stateText(draft)}</p><span className="origin">{ORIGINS[draft.origin]}</span>
             <p className="quiet">Case {item.id}, version {draft.version}, {time(draft.created)} UTC. {originText(draft)}</p>
           </header>
           {mode === "edit" ? (
@@ -237,9 +239,10 @@ export function Assistant({ item, connection, loggedIn, onPayment, onSaved, onLo
             <Report claims={draft.claims} documents={draft.documents} onPayment={pick} />
           )}
           {mode !== "edit" && (
-            <p className="quiet">
-              {plural(draft.claims.length, "statement")} passed the fact check. The check compares numbers, dates and ids. It cannot judge if a
-              sentence has the right meaning, so please read it.
+            <p className="checked">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5 8 15l8.5-10" /></svg>
+              <span><strong>{plural(draft.claims.length, "statement")} passed the fact check</strong> The check compares numbers, dates and ids. It cannot judge if a
+              sentence has the right meaning, so please read it.</span>
             </p>
           )}
           <div className="print-only">
@@ -285,7 +288,7 @@ export function Assistant({ item, connection, loggedIn, onPayment, onSaved, onLo
       {!draft && !steps && !canWork && example.data && (
         <article className="paper example">
           <header>
-            <p className="stamp">Example draft, nobody has approved it</p>
+            <p className="stamp">Example draft, nobody has approved it</p><span className="origin">{ORIGINS.template}</span>
             <p className="quiet">
               Made from the template, without AI, and saved with this site. {live ? "Log in to create a real draft." : "A real draft needs the live server and a login."}
             </p>

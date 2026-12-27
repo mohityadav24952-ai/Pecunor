@@ -99,3 +99,42 @@ it("never presents sample results as model performance", async () => {
   visible.querySelector("details")!.remove();
   expect(visible.textContent).not.toContain("0.987");
 });
+
+it("finds a case by its account, and offers a way back when nothing matches", async () => {
+  server = sleeping;
+  const { default: Page } = await import("@/app/page");
+  render(<Page />);
+  await screen.findByRole("link", { name: "PC-0001" });
+  const search = screen.getByLabelText("Search");
+  fireEvent.change(search, { target: { value: "2_b" } });
+  expect(screen.getByRole("link", { name: "PC-0001" })).toBeTruthy();
+  fireEvent.change(search, { target: { value: "no such account" } });
+  expect(screen.queryByRole("link", { name: "PC-0001" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Show every case" }));
+  expect(screen.getByRole("link", { name: "PC-0001" })).toBeTruthy();
+});
+
+it("adds up the overview from the cases", async () => {
+  server = sleeping;
+  const { default: Page } = await import("@/app/page");
+  render(<Page />);
+  const value = (label: string) => screen.getByText(label, { selector: ".metric dt" }).parentElement!.querySelector(".value")!.textContent;
+  await screen.findByRole("link", { name: "PC-0001" });
+  expect([value("Total cases"), value("New cases"), value("Escalated cases"), value("Flagged amount")]).toEqual(["1", "1", "0", "$900"]);
+});
+
+it("sorts cases without changing the list it was given", async () => {
+  const { findCases } = await import("@/lib/cases");
+  const list = [{ ...demoCase, id: "A", risk: 0.9, total_usd: 5 }, { ...demoCase, id: "B", risk: 0.5, total_usd: 50 }] as unknown as CaseDetails[];
+  expect(findCases(list, "", "risk").map((c) => c.id)).toEqual(["A", "B"]);
+  expect(findCases(list, "", "amount").map((c) => c.id)).toEqual(["B", "A"]);
+  expect(list.map((c) => c.id)).toEqual(["A", "B"]);
+});
+
+it("shows in the header if the server answers", async () => {
+  server = () => json({ status: "ok" });
+  const { Header } = await import("@/components/Header");
+  render(<Header />);
+  expect(screen.getByText("Connecting")).toBeTruthy();
+  expect(await screen.findByText("Live server")).toBeTruthy();
+});

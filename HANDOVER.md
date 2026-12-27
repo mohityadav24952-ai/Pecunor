@@ -199,10 +199,13 @@ plain English by `pecunor/reasons.py`. They explain the model, not the crime.
 
 ### 4.9 Dashboard (`web/`)
 Static Next.js export. Pages: Cases, Tour, Case, Model results, How it works.
-- The first page replays the money trail of the highest-risk case. Clicking a payment shows only the payments that can
+- The first page has the hero picture, four counts from the case list, a replay of the highest-risk case, and the case list with
+  search, status filter and sorting (`web/lib/cases.ts`).
+- The header shows if the API answers (`web/components/connection.ts`). Clicking a payment shows only the payments that can
   belong to the same journey in time.
 - The pages show `web/public/demo` first and change to live data when the API answers. Without live data, actions are off.
-- Look: dark ink stage at the top, light page below, font Hanken Grotesk. Red means flagged money. Keep the synthetic-data
+- Look: dark navy with one cyan accent, fonts Geist and Geist Mono. All colours are at the top of `web/app/globals.css`. The print
+  view is black on white. Red means flagged money. Keep the synthetic-data
   notice, keyboard focus, mobile layout and reduced-motion support.
 - The product name in the interface is in one place: `web/lib/brand.ts`.
 - The results page shows "Not measured yet" while `data_kind` is `sample`. Sample scores stay inside a closed section
@@ -365,7 +368,7 @@ after Step 3.
 | `PROGRESS.md` | Current state and the exact next command |
 | `BLUEPRINT.md` | Goal, scope, acceptance tests, risks |
 | `docs/ARCHITECTURE.md` | Data schema, model lifecycle, database, API |
-| `docs/DECISIONS.md` | 53 decisions with reasons |
+| `docs/DECISIONS.md` | 59 decisions with reasons |
 | `docs/RESEARCH.md` | Paper, date trap, similar projects, free limits |
 | `docs/DATA_CARD.md`, `docs/MODEL_CARD.md` | Data and model facts, limits |
 | `docs/KAGGLE.md`, `docs/DEPLOYMENT.md` | Steps for a person |

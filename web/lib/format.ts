@@ -1,11 +1,12 @@
 import type { ModelName, Status } from "./types";
 
+/** Checked for colour blindness on the dark background. Red is not used, because it means flagged money. */
 export const MODELS: Record<ModelName, { name: string; colour: string }> = {
-  rules: { name: "Rules", colour: "#767676" },
-  logistic: { name: "Logistic Regression", colour: "#d28e05" },
-  lgbm_tabular: { name: "LightGBM, tabular", colour: "#257de0" },
-  lgbm_graph: { name: "LightGBM, tabular and graph", colour: "#e2611f" },
-  gnn: { name: "Graph neural network", colour: "#00a888" },
+  rules: { name: "Rules", colour: "#8b99ab" },
+  logistic: { name: "Logistic Regression", colour: "#c98500" },
+  lgbm_tabular: { name: "LightGBM, tabular", colour: "#3f74e8" },
+  lgbm_graph: { name: "LightGBM, tabular and graph", colour: "#22a7c4" },
+  gnn: { name: "Graph neural network", colour: "#a06be0" },
 };
 export const MODEL_ORDER = Object.keys(MODELS) as ModelName[];
 

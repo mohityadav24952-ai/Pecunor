@@ -32,9 +32,9 @@ Each line has the choice and the reason. Newest at the bottom.
 | 26 | Release 2 not started | The rule is that all Release 1 tests must pass first, and A13 to A15 need GitHub and Kaggle |
 | 27 | GNN batch size 1024, not 2048. Set before any result existed | Measured on random data: the largest model keeps about 14 KB per edge, so 2048 payments need about 8 GB, and up to about 13 GB if every account is busy. That is too close to the 15 to 16 GB of a free Kaggle T4 |
 | 28 | The money trail is the first thing on the dashboard, with a replay | It is what makes this project different from a table of alerts. A visitor understands it in seconds |
-| 29 | Red means flagged money. Hanken Grotesk is the only font, and it is served from our own site | One strong colour with one meaning is easy to read. No request goes to a font server |
+| 29 | (Font replaced by 55) Red means flagged money. Hanken Grotesk is the only font, and it is served from our own site | One strong colour with one meaning is easy to read. No request goes to a font server |
 | 30 | "Same journey" highlights only payments that can follow each other in time | Money cannot leave an account before it arrives. This is a possible path, not proof |
-| 31 | Dark stage at the top of each page, light page below | The money trail stands out on dark. Tables and forms are easier to read on light |
+| 31 | (Replaced by 54) Dark stage at the top of each page, light page below | The money trail stands out on dark. Tables and forms are easier to read on light |
 | 32 | Renamed from MuleTrace to Pecunor on 2026-12-24. Case ids changed from `MT-` to `PC-` | Another project named MuleTrace uses the same dataset. The new name comes from "pecunia", Latin for money |
 | 33 | The Spark parity test is skipped on Windows, even when Java is installed | Spark needs `winutils.exe` to write files there. The failure also stopped `run.py test` before the web tests. `scripts/check_spark_windows.py` compares the rows in memory instead, and CI and Kaggle run the full test |
 | 34 | API and database both in Singapore | Every request reads the database several times, so the two must be close. Singapore is also the nearest of these regions to India |
@@ -57,3 +57,9 @@ Each line has the choice and the reason. Newest at the bottom.
 | 51 | The pipeline waits up to 10 seconds when Windows refuses to rename its output folder | A virus scanner can hold new files for a moment. The slow tests failed because of it several times. The data and the results do not change |
 | 52 | A repair may be an empty list | A wrong sentence can simply be left out. The code refused this at first, and 7 good drafts were replaced by the template. The next check still finds missing facts |
 | 53 | Repeated sentences are removed by a strict rule in code, not by the AI model | A third model call would cost free quota and could bring new errors. The rule removes a sentence only if another one says all of it, with the same citations, and if the shorter report still passes every check |
+| 54 | The whole site is dark, in navy with one cyan accent. The printed report stays black on white | The design brief of 2026-12-27 asks for the look of an investigation tool. Red still means only flagged money, and it stands out more on dark |
+| 55 | Fonts Geist and Geist Mono, served from our own site | The brief allows Geist. The second font keeps ids, times and amounts in line. Both are free (OFL) |
+| 56 | The muted grey of the brief (#68788D) is not used for text | Its contrast is 4.3:1 or less on our surfaces. WCAG AA needs 4.5:1. Quiet text uses #A0AEC0 |
+| 57 | No risk levels such as "critical" or "medium", which the brief suggests | Nobody measured where such limits should be. The page shows the risk of the model as a number and a bar |
+| 58 | The hero picture is only an illustration, stored as a 47 KB WebP file | It explains the idea in one look. The real money trail of the riskiest case follows below it. A small file loads fast on a phone |
+| 59 | The first page lists 12 cases, then a button shows all | 60 cases make a very long page on a phone. Search and filters always look at all cases |

@@ -68,8 +68,10 @@ function AccountMark({ account, x, y }: { account: Account; x: number; y: number
   return <rect className="mark" x={x - 11} y={y - 11} width="22" height="22" rx="3" />;
 }
 
-const scaled = (width: number) =>
-  ({ "--small": `${width * 0.44}px`, minWidth: Math.min(width * 0.72, 620), maxWidth: width * 1.45 }) as CSSProperties;
+/** A drawing grows with the page, but not past the height where it would need its own scrollbar. */
+const TALL = 600;
+const scaled = (width: number, height: number) =>
+  ({ "--small": `${width * 0.44}px`, minWidth: Math.min(width * 0.72, 620), maxWidth: Math.min(width * 1.45, Math.max(width, (width * TALL) / height)) }) as CSSProperties;
 
 export function TrailMap({ accounts, transactions, onSelect, state, moving, reached }: ViewProps) {
   const { points, width, height } = layoutMap(accounts, transactions);
@@ -77,7 +79,7 @@ export function TrailMap({ accounts, transactions, onSelect, state, moving, reac
   const lines = widths(transactions);
   const visible = new Set(transactions.flatMap((t, i) => (/hidden|pale/.test(state(t, i)) ? [] : [t.source, t.target])));
   return (
-    <svg style={scaled(width)} viewBox={`0 0 ${width} ${height}`} role="img"
+    <svg style={scaled(width, height)} viewBox={`0 0 ${width} ${height}`} role="img"
       aria-label={`Map of ${transactions.length} payments between ${accounts.length} accounts.`}>
       <Arrows />
       {/* Flagged payments are drawn last, so they are always on top. */}
@@ -113,7 +115,7 @@ function Timeline({ accounts, transactions, onSelect, state, moving }: ViewProps
   const height = 52 + order.length * 34;
   const lines = widths(transactions);
   return (
-    <svg style={scaled(width)} viewBox={`0 0 ${width} ${height}`} role="img"
+    <svg style={scaled(width, height)} viewBox={`0 0 ${width} ${height}`} role="img"
       aria-label={`Payments in time order across ${accounts.length} accounts.`}>
       <Arrows />
       {order.map((id) => (

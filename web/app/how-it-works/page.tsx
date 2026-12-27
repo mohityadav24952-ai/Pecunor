@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Pipeline } from "@/components/Pipeline";
 import { TrailShape } from "@/components/TrailShape";
 import { BRAND } from "@/lib/brand";
 import { PATTERNS } from "@/lib/patterns";
@@ -20,6 +21,10 @@ export default function HowItWorksPage() {
         <TrailShape links={PATTERNS["SCATTER-GATHER"]!.links} width={440} height={240} zoom={1} />
       </div>
       <section>
+        <h2>From payments to a decision</h2>
+        <Pipeline />
+      </section>
+      <section>
         <h2>Eight shapes of laundering</h2>
         <p>The IBM dataset names these patterns. The results page shows how many payments of each one are found.</p>
         <ul className="gallery">
@@ -32,22 +37,11 @@ export default function HowItWorksPage() {
           ))}
         </ul>
       </section>
-      <section>
-        <h2>From payments to a case</h2>
-        <ol className="steps">
-          <li><strong>Clean the data.</strong> Broken rows are set aside, exact copies are removed, and every step is counted in a report.</li>
-          <li><strong>Describe each payment.</strong> The amount, currency and type, the recent history of both accounts, and the network around them: how many accounts pay in, how fast money leaves, and whether it returns to where it started.</li>
-          <li><strong>Look only at the past.</strong> For a payment at 10:00, the model may use payments up to 09:59. Automatic tests delete the future and check that nothing changes.</li>
-          <li><strong>Score the risk.</strong> Five models are compared, from simple rules to a graph neural network. This site uses the better of the two LightGBM models, because it runs on a small free server.</li>
-          <li><strong>Build cases.</strong> The highest scores of each day become alerts. Alerts that share an account within 72 hours become one case.</li>
-          <li><strong>Ask a person.</strong> An investigator reads the money trail and the reasons, then escalates or dismisses the case. The model never decides.</li>
-          <li><strong>Write a report.</strong> An assistant can write a draft from the case facts and official documents. Plain code checks each number, date and id. The draft counts only after a person approves it.</li>
-        </ol>
-      </section>
+      <div className="columns text">
       <section>
         <h2>How to read a case</h2>
         <p>
-          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Grey dashed lines are other
+          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Dashed blue lines are other
           payments of the same accounts, shown for context. Press Replay to see the payments in order. Select a line to see why the payment was flagged and which other payments can belong to the same journey.
         </p>
         <p>
@@ -64,6 +58,7 @@ export default function HowItWorksPage() {
           <li>This is a student project. It is not used by a bank and does not claim legal compliance.</li>
         </ul>
       </section>
+      </div>
       <section>
         <h2>Data and credit</h2>
         <p>

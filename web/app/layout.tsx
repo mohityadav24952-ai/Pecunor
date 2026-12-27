@@ -1,7 +1,8 @@
-import "@fontsource-variable/hanken-grotesk/index.css";
+import "@fontsource-variable/geist/index.css";
+import "@fontsource-variable/geist-mono/index.css";
 import "./globals.css";
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import { Header } from "@/components/Header";
@@ -11,6 +12,8 @@ export const metadata: Metadata = {
   title: { default: BRAND, template: `%s | ${BRAND}` },
   description: "Graph-based money laundering detection on synthetic data. A student portfolio project.",
 };
+
+export const viewport: Viewport = { themeColor: "#080d16", colorScheme: "dark" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (

@@ -48,7 +48,15 @@ The results of the assistant are not human-checked.
 - Reported by Suraj, not checked again by the assistant: a wrong amount in an edit was refused, an approved report was kept after a restart,
   and commit `508c103` is live on Render.
 
-## What the old site did badly, and what changed
+## New design (2026-12-27, branch `ui-redesign`)
+Built from the design brief "Design Pecunor UI.pdf". Only `web/` changed: no API, model, data or result was touched.
+- Dark investigation look on all pages, new first page, case page, results page and the eight-step pipeline.
+- New: search by case or account, sorting, counts from the case list, server status in the header, website icon.
+- Checked in a browser with a local API: login, open, draft, edit form, approve, citation, print view. No sideways scroll at 375, 768,
+  1024, 1140, 1440 and 1920 px. Text contrast AA on all pages.
+- Not live until the branch is on `main`. Vercel then updates the site by itself. Render needs no deploy.
+
+## What the old site did badly, and what changed (Release 2)
 Used like a first-time visitor on desktop and mobile:
 
 | Problem | Now |
@@ -70,7 +78,7 @@ Used like a first-time visitor on desktop and mobile:
    `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
 
 ## Exact next command
-No command. A person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
+Put `ui-redesign` on `main` after a person has agreed, then look at the live site on a phone. After that, a person fills in `eval/hand_check.csv`. Then count the yes and no answers for each kind of report and add them to
 `docs/EVALUATION.md`.
 
 The Kaggle output is in `outputs\hi_small` on the laptop that made the first update. It is not in Git, so keep a copy of

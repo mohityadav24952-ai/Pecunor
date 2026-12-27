@@ -64,6 +64,9 @@ async function patient<T>(path: string): Promise<T> {
   }
 }
 
+/** Wakes the server up early, also on pages that need no live data. */
+export const checkServer = () => patient<unknown>("/api/health");
+
 export const getDemoCases = (): Promise<CaseSummary[]> => demoCases();
 export const getLiveCases = async (): Promise<CaseSummary[]> =>
   (await patient<{ cases: CaseSummary[] }>("/api/cases?limit=100")).cases;

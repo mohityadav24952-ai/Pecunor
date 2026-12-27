@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
+import { report, useConnection } from "@/components/connection";
+import { checkServer } from "@/lib/api";
 import { BRAND } from "@/lib/brand";
 
 const PAGES = [
@@ -12,7 +15,13 @@ const PAGES = [
   ["/how-it-works", "How it works"],
 ] as const;
 
+const SERVER = { connecting: "Connecting", live: "Live server", offline: "Saved demo data" };
+
 export function Header() {
+  const server = useConnection();
+  useEffect(() => {
+    checkServer().then(() => report("live"), () => report("offline"));
+  }, []);
   const path = usePathname();
   const current = path.startsWith("/case") ? "/" : path;
   return (
@@ -31,6 +40,7 @@ export function Header() {
             <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{name}</Link>
           ))}
         </nav>
+        <p className={`server ${server}`}>{SERVER[server]}</p>
       </div>
     </header>
   );

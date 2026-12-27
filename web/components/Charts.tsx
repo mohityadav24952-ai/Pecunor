@@ -9,7 +9,7 @@ import type { ModelName, Results } from "@/lib/types";
 
 const W = 520;
 const H = 330;
-const PAD = { left: 52, right: 16, top: 14, bottom: 46 };
+const PAD = { left: 52, right: 26, top: 14, bottom: 46 };
 
 type Series = { name: ModelName; points: [number, number][] };
 type LineProps = {
@@ -17,12 +17,14 @@ type LineProps = {
   xName: string;
   yName: string;
   series: Series[];
+  /** The model that this site uses gets a thicker line. */
+  served: ModelName;
   xMax: number;
   xText: (v: number) => string;
 };
 
 /** Line chart with a hover readout. The table under the charts has the same information. */
-export function LineChart({ title, xName, yName, series, xMax, xText }: LineProps) {
+export function LineChart({ title, xName, yName, series, served, xMax, xText }: LineProps) {
   const [at, setAt] = useState<number | null>(null);
   const x = (v: number) => PAD.left + (v / xMax) * (W - PAD.left - PAD.right);
   const y = (v: number) => H - PAD.bottom - v * (H - PAD.top - PAD.bottom);
@@ -52,10 +54,10 @@ export function LineChart({ title, xName, yName, series, xMax, xText }: LineProp
         {series.map((s) => (
           <g key={s.name}>
             <polyline points={s.points.map(([a, b]) => `${x(a)},${y(b)}`).join(" ")} fill="none"
-              stroke={MODELS[s.name].colour} strokeWidth="2" strokeLinejoin="round" />
+              stroke={MODELS[s.name].colour} strokeWidth={s.name === served ? 3 : 1.75} strokeLinejoin="round" />
             {(() => {
               const p = nearest(s);
-              return p && <circle cx={x(p[0])} cy={y(p[1])} r="4.5" fill={MODELS[s.name].colour} stroke="#fff" strokeWidth="2" />;
+              return p && <circle cx={x(p[0])} cy={y(p[1])} r="4.5" fill={MODELS[s.name].colour} stroke="var(--surface)" strokeWidth="2" />;
             })()}
           </g>
         ))}
@@ -64,7 +66,7 @@ export function LineChart({ title, xName, yName, series, xMax, xText }: LineProp
         {series.map((s) => {
           const p = nearest(s);
           return (
-            <li key={s.name}>
+            <li key={s.name} className={s.name === served ? "served-name" : undefined}>
               <span className="swatch" style={{ background: MODELS[s.name].colour }} />
               {MODELS[s.name].name}{p ? `: ${percent(p[1])}` : ""}
             </li>
@@ -127,7 +129,7 @@ export function IntervalChart({ results }: { results: Results }) {
     <div className="intervals" role="img" aria-label="PR-AUC of each model with its 95% interval. The table below has the values.">
       {rows.map(({ name, ci }) => (
         <div className="interval" key={name}>
-          <span>{MODELS[name].name}</span>
+          <span className={name === results.served_model ? "served-name" : undefined}>{MODELS[name].name}</span>
           <div className="track">
             {ci && <i style={{ left: at(ci[0]), width: `calc(${at(ci[1])} - ${at(ci[0])})`, background: MODELS[name].colour }} />}
             <b style={{ left: at(results.models[name].pr_auc.mean), background: MODELS[name].colour }} />

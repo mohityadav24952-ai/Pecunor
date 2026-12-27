@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-import type { Loaded } from "@/lib/api";
+import { type Connection, report } from "@/components/connection";
+import { ApiError, type Loaded } from "@/lib/api";
 
-export type Connection = "connecting" | "live" | "offline";
+export type { Connection };
 type State<T> = { key: string; loaded?: Loaded<T>; error?: string; connection: Connection };
 
 /**
@@ -23,8 +24,15 @@ export function useLive<T>(key: string, demo: () => Promise<T>, live: () => Prom
       (e: unknown) => update((old) => (old.loaded ? old : { ...old, error: e instanceof Error ? e.message : "Loading failed." })),
     );
     live().then(
-      (data) => update(() => ({ key, loaded: { data, origin: "live" }, connection: "live" })),
-      () => update((old) => ({ ...old, connection: "offline" })),
+      (data) => {
+        report("live");
+        update(() => ({ key, loaded: { data, origin: "live" }, connection: "live" }));
+      },
+      (e: unknown) => {
+        // "Not found" is also an answer: the server is awake.
+        report(e instanceof ApiError && e.status >= 400 && e.status < 500 ? "live" : "offline");
+        update((old) => ({ ...old, connection: "offline" }));
+      },
     );
     return () => {
       active = false;
