@@ -2,8 +2,8 @@
 
 Read this file first in a new chat, then `docs/TRAINING_LOG.md` for the models or `docs/EVALUATION.md` for the assistant.
 
-**Status on 2026-12-26:** Release 1 is finished and live: https://pecunor.vercel.app, API https://pecunor-api.onrender.com. Release 2, the case
-assistant and the new design, is built on branch `release-2`. It is not merged and not deployed.
+**Status on 2026-12-27:** Release 1 and Release 2 are finished and live: https://pecunor.vercel.app, API https://pecunor-api.onrender.com.
+The results of the assistant are not human-checked.
 
 ## Release 1: done
 - Pipeline (DuckDB and Spark), 35 past-only features, five models, evaluation, cases, API, dashboard, all documents.
@@ -36,6 +36,13 @@ assistant and the new design, is built on branch `release-2`. It is not merged a
 | A29 panel in the browser | Passed: web tests and a local browser check with a fake model |
 | A30 page widths, keyboard, reduced motion | Passed in a local browser check: no sideways scroll at 375, 768 and 1440 px, text contrast AA |
 
+## Live check of Release 2 on 2026-12-27
+- Old cases, notes, status and audit log were kept. The table `drafts` works on PostgreSQL.
+- Creating and approving without a login is refused. Pages checked at 1440 px (case) and 375 px (home, tour).
+- PC-0060: version 1 came from the template, because the server could not reach the AI model. Spaces or a new line around the pasted key give
+  this message, and the server removes them now. After that, version 2 was written by the AI model, repaired once, and
+  passed the fact check. Reject and both drafts are in the audit log.
+
 ## What the old site did badly, and what changed
 Used like a first-time visitor on desktop and mobile:
 
@@ -49,13 +56,13 @@ Used like a first-time visitor on desktop and mobile:
 | The trail was cut off on mobile | It fits the screen |
 
 ## Not checked yet
-- The `drafts` table on PostgreSQL, and Groq from the live server.
+- Live site: edit and approve a draft, and a restart after an approval.
 - Live site: the login limit and waking a sleeping API.
 - No real first-time visitor has tried the new pages.
 
 ## Blocked: only a person can do these
-1. Hand-check sheet. 2. Merge. 3. Deploy. Details: `HANDOVER.md`, section 8, step 5.
-4. Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated. Then correct
+1. Hand-check sheet: `docs/EVALUATION.md`, section 6.
+2. Tell the assistant who started the Kaggle notebooks, where the code ZIP came from, and if a run failed or was repeated. Then correct
    `docs/TRAINING_LOG.md` and `docs/TRAINING_REPORT.md`, section 13.
 
 ## Exact next command

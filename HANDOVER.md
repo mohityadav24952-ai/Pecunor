@@ -5,8 +5,8 @@ Written on 2026-12-25 against commit `da6b211`. Updated on 2026-12-26 with the K
 
 - **Repository:** https://github.com/mohityadav24952-ai/Pecunor (public, branch `main`)
 - **Live site:** https://pecunor.vercel.app, API on https://pecunor-api.onrender.com.
-- **State in one line:** Release 1 is finished and live. Release 2, the case assistant, is built on branch `release-2` and waits for
-  the hand check, merge and deployment (section 8, step 5).
+- **State in one line:** Release 1 and Release 2 (case assistant) are finished and live. The results of the assistant are not
+  human-checked (section 8, step 5).
 
 ## 0. Start here
 
@@ -78,9 +78,9 @@ These come from the owner's original brief.
 | 35 past-only features and leakage tests | Done |
 | Five models, tuning, ablations, evaluation, MLflow tracking | Done. Run on HI-Small and LI-Small |
 | Cases, reasons, export | Done |
-| FastAPI backend | Done. Tested on SQLite. Release 1 runs live on PostgreSQL. The `drafts` table was not tried on PostgreSQL yet |
+| FastAPI backend | Done. Tested on SQLite. Runs live on PostgreSQL |
 | Next.js dashboard | Done. Checked in a browser at 375, 768 and 1440 px |
-| Case assistant: search, template, checker, agent, drafts, panel | Done on branch `release-2`. AI model measured, not human-checked |
+| Case assistant: search, template, checker, agent, drafts, panel | Done and live. AI model measured, not human-checked |
 | Docker image | Builds and answers with a 512 MB memory limit in CI |
 | GitHub Actions | All 6 jobs green |
 | Kaggle notebooks | Done. Both finished on Kaggle |
@@ -100,7 +100,7 @@ tests passed.
 The full text of each test is in `BLUEPRINT.md`.
 
 ### Never run yet
-Release 2: the `drafts` table on PostgreSQL, and Groq from the live server.
+Release 2 on the live site: edit and approve a draft, and a restart after an approval.
 On the live site: the login limit and waking a sleeping API. Suraj tested login, note, escalate and an API restart there.
 
 ## 4. How it works
@@ -338,11 +338,10 @@ Follow `docs/DEPLOYMENT.md`: Neon for the database, Render for the API, Vercel f
 **If a site asks for a card, stop.** The dashboard also works alone with demo cases. Then test login, a note, escalate,
 the audit log and a sleeping API on the live site, and add the link to the README.
 
-### Step 5. Release 2, case assistant: built on branch `release-2`
+### Step 5. Release 2, case assistant: live since 2026-12-27
 Steps for a person, in this order:
 1. Fill in `eval/hand_check.csv` and look at `eval/search_questions.json`. See `docs/EVALUATION.md`, section 6.
-2. Review and merge the pull request.
-3. Deploy: `docs/DEPLOYMENT.md`, "Update from Release 1 to Release 2".
+2. After later changes to the server, deploy by hand on Render: **Manual Deploy, Deploy latest commit**.
 
 ### Step 6. Owner's interview preparation
 Read `docs/INTERVIEW_GUIDE.md`: simple explanations and 30 questions with answers. Put model scores on a resume only

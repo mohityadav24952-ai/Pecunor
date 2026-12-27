@@ -96,6 +96,8 @@ To repeat the model run after a prompt change: change `PROMPT_VERSION`, then run
 under 30 minutes. A stopped run continues where it ended. A sheet with answers is never replaced.
 
 ## 7. Limits
+- A repaired AI draft can say the same fact twice, because the new sentences are added to the old correct ones. Seen in the first live
+  draft of PC-0060. The checker does not look for repeats.
 - Only 36 different cases from one model run on one synthetic dataset.
 - The builder also chose the test cases. An independent person would be better.
 - Useful writing, clear language and time saved are not measured.
