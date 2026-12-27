@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from server.assistant.checker import check, check_claim
+from server.assistant.checker import check, check_claim, says_the_same, without_repeats
 from server.assistant.facts import CaseFile
 from server.assistant.report import WEAK, Claim, template
 from server.assistant.search import Library
@@ -140,3 +140,33 @@ def test_tools_only_read() -> None:
     }  # fmt: skip
     assert len(case.notes) == 5 and all(len(n) == 400 for n in case.notes)
     assert case.search_documents("money mule", 1) == ["rbi-kyc:5(2)(ixa)"]
+
+
+def test_repeated_sentences_are_left_out() -> None:
+    """Seen in the first live draft: after a repair, the count and the total stood there twice."""
+    case = CaseFile(next(c for c in CASES if c["id"] == "PC-0060"), LIBRARY)
+    base = template(case)
+
+    def claim(text: str, payments: list[str], totals: bool = False) -> Claim:
+        return Claim(section="what_happened", text=text, payments=payments, documents=[], case_totals=totals)
+
+    count = claim("There are 6 flagged payments in this case.", [], True)
+    again = claim("Six payments were flagged in this case.", case.flagged)
+    assert check([count, again, *base], case)["passed"]
+    kept = without_repeats([count, again, *base], case)
+    assert again not in kept and check(kept, case)["passed"]
+    assert without_repeats(base, case) == base
+
+
+def test_similar_sentences_with_different_facts_stay() -> None:
+    def claim(text: str, payment: str = "P1") -> Claim:
+        return Claim(section="why_flagged", text=text, payments=[payment], documents=[], case_totals=False)
+
+    assert says_the_same(claim("Payment type is ACH."), claim("The payment type is ACH and the amount is 5 USD."))
+    for one, other in (
+        (claim("Payment type is ACH.", "P1"), claim("Payment type is ACH.", "P2")),  # another payment
+        (claim("1_A paid 3_C."), claim("3_C paid 1_A.")),  # another direction
+        (claim("The data does not show it."), claim("The data does show it.")),  # the opposite
+        (claim("The amount is 5 USD."), claim("The amount is 6 USD.")),
+    ):
+        assert not says_the_same(one, other)

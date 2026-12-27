@@ -18,7 +18,7 @@ os.environ["LANGCHAIN_TRACING_V2"] = "false"
 from langgraph.graph import END, START, StateGraph  # noqa: E402
 from pydantic import TypeAdapter, ValidationError  # noqa: E402
 
-from server.assistant.checker import check  # noqa: E402
+from server.assistant.checker import check, without_repeats  # noqa: E402
 from server.assistant.facts import CaseFile, when  # noqa: E402
 from server.assistant.model import Model, ModelError  # noqa: E402
 from server.assistant.report import SECTIONS, WEAK, Claim, template  # noqa: E402
@@ -188,7 +188,11 @@ def write_report(
     def check_step(state: State) -> State:
         progress("check")
         claims = in_order(state["claims"])
-        return {"claims": claims, "check": check(claims, case)}
+        result = check(claims, case)
+        if result["passed"] and use_checker:
+            claims = without_repeats(claims, case)
+            result = check(claims, case)
+        return {"claims": claims, "check": result}
 
     def repair_step(state: State) -> State:
         progress("repair")

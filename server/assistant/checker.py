@@ -214,6 +214,49 @@ def check_claim(claim: Claim, case: CaseFile) -> list[str]:
     return problems
 
 
+FILLER = set(
+    """a an the this that these those is are was were be been has have had there it its of in on at to for and with
+    by""".split()  # noqa: SIM905
+)
+
+
+def contents(text: str) -> tuple[set[str], list[str]]:
+    """The words and numbers of a sentence without its form, and its accounts in order (who paid whom)."""
+    text = re.sub(
+        rf"\b({'|'.join(NUMBER_WORDS)}|one)\b", lambda m: NUMBER_WORDS.get(m[0].lower(), "1"), text, flags=re.I
+    )
+    accounts = re.findall(ACCOUNT, text)
+    numbers = {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", re.sub(ACCOUNT, " ", text))}
+    plain = {stem(w) for w in re.findall(r"[a-z]+", re.sub(ACCOUNT, " ", text).lower()) if w not in FILLER}
+    return numbers | plain | set(accounts), accounts
+
+
+def says_the_same(claim: Claim, other: Claim) -> bool:
+    """`other` has every word, number, account and citation of `claim`. Case totals stand for all payments."""
+    (what, order), (all_of_it, other_order) = contents(claim.text), contents(other.text)
+    return (
+        claim.section == other.section
+        and what <= all_of_it
+        and order == other_order
+        and set(claim.documents) <= set(other.documents)
+        and (other.case_totals or set(claim.payments) <= set(other.payments))
+    )
+
+
+def without_repeats(claims: list[Claim], case: CaseFile) -> list[Claim]:
+    """Leave out a sentence when another one in the same section already says all of it.
+
+    It is a careful rule: a sentence with one new word stays, and the shorter report must still pass every check.
+    """
+    kept = list(claims)
+    # The sentence with fewer citations goes first, so that the better proof stays.
+    for claim in sorted(claims, key=lambda c: len(c.payments) + len(c.documents) + c.case_totals):
+        rest = [c for c in kept if c is not claim]
+        if any(says_the_same(claim, c) for c in rest) and check(rest, case)["passed"]:
+            kept = rest
+    return kept
+
+
 def missing(claims: list[Claim], case: CaseFile) -> list[str]:
     """Facts that every report must contain."""
     problems = [

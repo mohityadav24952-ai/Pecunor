@@ -1,5 +1,5 @@
 {
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "human_checked": false,
  "cases": {
   "total": 42,
@@ -223,7 +223,7 @@
  "replay_with_current_code": {
   "used_template_instead": 5,
   "reports": 42,
-  "statements": 348,
+  "statements": 345,
   "statements_with_wrong_or_no_support": 0,
   "missing_required_facts": 0,
   "reports_without_any_error": 42,

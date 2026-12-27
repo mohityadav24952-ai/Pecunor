@@ -56,3 +56,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 50 | The new website also works with the old API | A merge updates the website by itself, but the API on Render only by hand. In between, visitors see the example drafts |
 | 51 | The pipeline waits up to 10 seconds when Windows refuses to rename its output folder | A virus scanner can hold new files for a moment. The slow tests failed because of it several times. The data and the results do not change |
 | 52 | A repair may be an empty list | A wrong sentence can simply be left out. The code refused this at first, and 7 good drafts were replaced by the template. The next check still finds missing facts |
+| 53 | Repeated sentences are removed by a strict rule in code, not by the AI model | A third model call would cost free quota and could bring new errors. The rule removes a sentence only if another one says all of it, with the same citations, and if the shorter report still passes every check |
