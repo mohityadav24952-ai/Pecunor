@@ -14,6 +14,7 @@ from server.assistant.facts import CaseFile
 from server.assistant.model import Groq, ModelError
 from server.assistant.report import Claim, template
 from server.assistant.search import Library
+from server.settings import load_settings
 from tests.test_assistant import CASES, small_case
 
 LIBRARY = Library()
@@ -188,3 +189,9 @@ def test_repair_may_leave_a_wrong_sentence_out() -> None:
     # But an empty repair cannot hide a missing fact.
     report = write_report(small_case(), FakeModel(good[1:], '{"claims": []}'))
     assert report.origin == "template"
+
+
+def test_badly_pasted_key_still_works(monkeypatch: pytest.MonkeyPatch) -> None:
+    """On the live server, a space or new line around the key stopped every request."""
+    monkeypatch.setenv("GROQ_API_KEY", " \u200bfake-key\r\n")
+    assert load_settings().groq_api_key == "fake-key"

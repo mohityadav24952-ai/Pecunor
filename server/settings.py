@@ -25,6 +25,11 @@ def database_url(value: str) -> str:
     return value
 
 
+def clean_key(value: str) -> str:
+    """A pasted key can bring spaces, a new line or hidden characters. With them, no request can be sent."""
+    return "".join(c for c in value if "!" <= c <= "~")
+
+
 @dataclass
 class Settings:
     database_url: str
@@ -54,7 +59,7 @@ def load_settings() -> Settings:
         jwt_secret=env.get("JWT_SECRET", ""),
         username=env.get("INVESTIGATOR_USERNAME", "investigator"),
         password_hash=env.get("INVESTIGATOR_PASSWORD_HASH", ""),
-        groq_api_key=env.get("GROQ_API_KEY", ""),
+        groq_api_key=clean_key(env.get("GROQ_API_KEY", "")),
         groq_model=env.get("GROQ_MODEL", "") or Settings.groq_model,
         allowed_origins=[
             o.strip() for o in env.get("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()
