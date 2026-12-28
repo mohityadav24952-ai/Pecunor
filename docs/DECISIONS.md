@@ -73,3 +73,4 @@ Each line has the choice and the reason. Newest at the bottom.
 | 67 | On phones the four pages are in a bar at the bottom, and the filters of the case list open with a button | The links are easy to reach with a thumb, and the first cases are visible sooner |
 | 68 | The map orders accounts in several rounds and keeps the order with the fewest crossing lines | In the 60 saved cases the count of crossing pairs went from 9 to 5, and no case got worse. No payment is hidden |
 | 69 | No side menu and no numbers from the design pictures | The pictures show pages that do not exist and results that nobody measured |
+| 70 | By day, buttons and filled areas use the bright green #25D366. Green text and thin outlines use the darker #0a7a43 | The owner asked for this green. On white it has a contrast of about 2:1, so it is too light for text |

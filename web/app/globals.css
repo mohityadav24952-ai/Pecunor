@@ -373,8 +373,7 @@ main > section:not(.study) > h2, main > section:not(.study) > div > h2, .section
 .honest p:last-child { margin: 0; }
 .ticks { display: grid; grid-template-columns: repeat(50, 1fr); gap: 0.5rem 3px; }
 .ticks span { height: 1.9rem; border: 1px solid var(--flag); opacity: 0.75; }
-.ticks .hit { border: 0; opacity: 1; }
-.ticks .hit { background: var(--fill); border-color: var(--accent); }
+.ticks .hit { background: var(--fill); border-color: var(--accent); opacity: 1; }
 .ticks + p { margin-top: 0.7rem; }
 
 /* Cases: filters, table, preview */
