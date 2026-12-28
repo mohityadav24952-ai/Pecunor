@@ -35,7 +35,7 @@ export function StoryMap({ id, story, at, narrow, alive }: { id: string; story: 
           <path className="arrow-flag" d="M 0 0.6 L 10 5 L 0 9.4 z" />
         </marker>
         <radialGradient id="story-glow">
-          <stop offset="0.2" stopColor="var(--accent)" stopOpacity="0.34" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset="0.2" stopColor="var(--fill)" stopOpacity="0.5" /><stop offset="1" stopColor="var(--fill)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle className="halo" cx={centre.x} cy={centre.y} r="80" />
