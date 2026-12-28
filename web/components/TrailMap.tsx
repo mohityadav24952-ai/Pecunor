@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { money, time } from "@/lib/format";
-import { ARROW, bends, curve, layoutMap, pointOn, shortId, widths } from "@/lib/trail";
+import { ARROW, bends, curve, layoutMap, placeAmounts, pointOn, shortId, widths, type Point } from "@/lib/trail";
 import type { Account, Transaction } from "@/lib/types";
 
 export type DrawProps = {
@@ -34,12 +34,11 @@ function Arrows() {
   );
 }
 
-function Edge({ t, d, width, className, moving, onSelect, labelAt }: {
+function Edge({ t, d, width, className, moving, onSelect, amountAt }: {
   t: Transaction; d: string; width: number; className: string; moving: boolean; onSelect?: DrawProps["onSelect"];
-  /** Where the amount stands on the line, from 0 to 1. */
-  labelAt?: number;
+  /** Where the amount stands when the payment is selected or under the mouse. */
+  amountAt?: Point;
 }) {
-  const label = labelAt === undefined ? null : pointOn(d, labelAt);
   return (
     <g className={`edge${t.flagged ? " flagged" : ""}${onSelect ? " choice" : ""}${moving ? " moving" : ""}${className}`}
       onClick={onSelect && (() => onSelect(t.tx_id))}>
@@ -48,7 +47,7 @@ function Edge({ t, d, width, className, moving, onSelect, labelAt }: {
       <path className="line" d={d} pathLength={moving ? 1 : undefined} strokeWidth={width}
         markerEnd={moving ? undefined : `url(#arrow-${t.flagged ? "flag" : "plain"})`} />
       {(moving || className) && <circle className="coin" r={width / 2 + 3.5} style={{ offsetPath: `path("${d}")` } as CSSProperties} />}
-      {label && <text className="sum" x={label.x} y={label.y - 7} textAnchor="middle">{money(t.amount_usd)}</text>}
+      {amountAt && <text className="sum" x={amountAt.x} y={amountAt.y} textAnchor="middle">{money(t.amount_usd)}</text>}
     </g>
   );
 }
@@ -67,6 +66,11 @@ export function drawMap({ accounts, transactions, onSelect, onAccount, account, 
   const lines = widths(transactions);
   const visible = new Set(transactions.flatMap((t, i) => (/hidden|pale/.test(state(t, i)) ? [] : [t.source, t.target])));
   const links = (id: string) => transactions.filter((t) => t.source === id || t.target === id).length;
+  const ways = transactions.map((t, i) => curve(points.get(t.source)!, points.get(t.target)!, offsets[i] ?? 0));
+  const amounts = placeAmounts(transactions.map((t, i) => ({
+    id: t.tx_id, d: ways[i]!, text: money(t.amount_usd), weight: t.amount_usd + (t.flagged ? 1e12 : 0),
+    at: links(t.source) > links(t.target) ? 0.7 : 0.3, // near the quieter end, where the lines are apart
+  })), points.values());
   return {
     width, height, label: `Map of ${transactions.length} payments between ${accounts.length} accounts.`,
     content: (
@@ -76,12 +80,20 @@ export function drawMap({ accounts, transactions, onSelect, onAccount, account, 
         {[false, true].map((flagged) =>
           transactions.map((t, i) =>
             t.flagged === flagged ? (
-              <Edge key={t.tx_id} t={t} d={curve(points.get(t.source)!, points.get(t.target)!, offsets[i] ?? 0)}
-                width={lines[i] ?? 2} className={state(t, i)} moving={moving === i} onSelect={onSelect}
-                labelAt={links(t.source) > links(t.target) ? 0.7 : 0.3} /> // near the quieter end, where the lines are apart
+              <Edge key={t.tx_id} t={t} d={ways[i]!} width={lines[i] ?? 2} className={state(t, i)} moving={moving === i} onSelect={onSelect}
+                amountAt={amounts.get(t.tx_id) ?? pointOn(ways[i]!, 0.5)} />
             ) : null,
           ),
         )}
+        {/* Amounts that always show stand above all lines. */}
+        {transactions.map((t, i) => {
+          const at = amounts.get(t.tx_id);
+          return at && (
+            <g key={t.tx_id} className={`edge${t.flagged ? " flagged" : ""}${moving === i ? " moving" : ""}${state(t, i)}`} aria-hidden="true">
+              <text className="sum top" x={at.x} y={at.y} textAnchor="middle">{money(t.amount_usd)}</text>
+            </g>
+          );
+        })}
         {accounts.map((a) => {
           const p = points.get(a.id)!;
           return (

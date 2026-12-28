@@ -89,6 +89,31 @@ export function pointOn(d: string, at: number): Point {
   return { x: mix(x0, x1, x2, x3), y: mix(y0, y1, y2, y3) };
 }
 
+type Box = [left: number, top: number, right: number, bottom: number];
+const LETTER = 7.6;
+
+/**
+ * Where each amount stands, so that no amount covers another amount or an account. Flagged and large payments choose first.
+ * An amount without a free place is left out of the result.
+ */
+export function placeAmounts(items: { id: string; d: string; text: string; at: number; weight: number }[], accounts: Iterable<Point>): Map<string, Point> {
+  const taken: Box[] = [...accounts].flatMap(({ x, y }): Box[] => [[x - 13, y - 13, x + 13, y + 13], [x - 28, y + 18, x + 28, y + 33]]);
+  const places = new Map<string, Point>();
+  for (const { id, d, text, at } of [...items].sort((a, b) => b.weight - a.weight)) {
+    const half = (text.length * LETTER) / 2;
+    for (const place of [at, 1 - at, 0.5, 0.4, 0.6, 0.2, 0.8]) {
+      const point = pointOn(d, place);
+      const [x, y] = [point.x, point.y - 7];
+      const box: Box = [x - half, y - 11, x + half, y + 3];
+      if (taken.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      taken.push(box);
+      places.set(id, { x, y });
+      break;
+    }
+  }
+  return places;
+}
+
 /** Repeated payments between the same two accounts get different bends. */
 export function bends(payments: Link[]): number[] {
   const seen = new Map<string, number>();
