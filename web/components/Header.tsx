@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 import { ThemeButton } from "@/components/ThemeButton";
 import { BRAND } from "@/lib/brand";
 
-/** The first two are the work itself. The others explain it, so they stand apart on the right. */
+/** Address, name and the drawing that phones show above the name. The first two are the work itself. The others explain it, so they stand apart on the right. */
 const PAGES = [
-  ["/cases", "Cases"],
-  ["/tour", "Tour"],
-  ["/results", "Model results"],
-  ["/how-it-works", "How it works"],
+  ["/cases", "Cases", "M3 7h18v12H3zM8 7V4h8v3"],
+  ["/tour", "Tour", "M5 19c8 0 0-12 14-14M5 19h.01M19 5h.01"],
+  ["/results", "Model results", "M4 20V11M10 20V5M16 20v-7M21 20H2"],
+  ["/how-it-works", "How it works", "M12 17v-5M12 8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"],
 ] as const;
 
 export function Header() {
@@ -29,8 +29,11 @@ export function Header() {
           {BRAND}
         </Link>
         <nav aria-label="Main">
-          {PAGES.map(([href, name]) => (
-            <Link key={href} href={href} className={href === "/results" ? "aside" : undefined} aria-current={current === href ? "page" : undefined}>{name}</Link>
+          {PAGES.map(([href, name, icon]) => (
+            <Link key={href} href={href} className={href === "/results" ? "aside" : undefined} aria-current={current === href ? "page" : undefined}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+              {name}
+            </Link>
           ))}
         </nav>
         <ThemeButton />

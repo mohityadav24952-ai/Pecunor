@@ -18,7 +18,7 @@ export function TrailShape({ links, width = 108, height = 56, zoom = 0.42 }: {
     <svg className="shape" width={width} height={height} aria-hidden="true"
       viewBox={`${map.width / 2 - width / scale / 2} ${map.height / 2 - height / scale / 2} ${width / scale} ${height / scale}`}>
       {payments.map((p, i) => (
-        <path key={i} d={curve(map.points.get(p.source)!, map.points.get(p.target)!, offsets[i] ?? 0, SMALL)}
+        <path key={i} pathLength={1} d={curve(map.points.get(p.source)!, map.points.get(p.target)!, offsets[i] ?? 0, SMALL)}
           className={p.flagged ? "flagged" : undefined} strokeWidth={(p.flagged ? 1.8 : 1.2) / scale} />
       ))}
       {[...map.points].map(([id, p]) => <circle key={id} cx={p.x} cy={p.y} r={3.2 / scale} />)}

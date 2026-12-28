@@ -34,15 +34,15 @@ export function Glance({ cases, connection }: { cases?: CaseSummary[]; connectio
     <section className="glance" aria-labelledby="glance-title">
       <div className="section-head">
         <div>
-          <h2 id="glance-title">Start with one of these cases</h2>
-          <p>Each one has a different shape. Red lines are flagged money.</p>
+          <h2 id="glance-title">Three trails to follow</h2>
+          <p>Money moves in a different shape in each case. Red lines are flagged payments, green lines are other payments of the same accounts.</p>
         </div>
         <Link className="button" href="/cases">See all cases</Link>
       </div>
       <ul className="starters">
-        {pick(cases ?? []).map((c) => (
+        {pick(cases ?? []).map((c, i) => (
           <li key={c.id}>
-            <div className="board"><TrailShape links={c.trail ?? []} width={330} height={170} zoom={0.6} /></div>
+            <TrailShape links={c.trail ?? []} width={i ? 300 : 560} height={i ? 190 : 300} zoom={i ? 0.7 : 1.1} />
             <div className="starter-text">
               <h3><Link href={`/case?id=${c.id}`}>{shapeOf(c.trail ?? []).text}</Link></h3>
               <p className="quiet">{plural(c.flagged_count, "flagged payment")} within {span(c.first_time, c.last_time)}</p>

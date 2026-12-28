@@ -9,10 +9,10 @@ import { shapeOf } from "@/lib/words";
 export function CasePreview({ item }: { item: CaseSummary }) {
   return (
     <aside className="preview" aria-label={`Preview of case ${item.id}`}>
-      <div className="board"><TrailShape links={item.trail ?? []} width={270} height={170} zoom={0.55} /></div>
+      <div className="shape-draw" key={item.id}><TrailShape links={item.trail ?? []} width={340} height={210} zoom={0.75} /></div>
       <div>
-        <h2>{item.id}</h2>
-        <p className="quiet">{shapeOf(item.trail ?? []).text}</p>
+        <p className="quiet small mono">{item.id}</p>
+        <h2>{shapeOf(item.trail ?? []).text}</h2>
         <dl className="pairs">
           <div><dt>Flagged</dt><dd>{money(item.total_usd)}</dd></div>
           <div><dt>Payments</dt><dd>{item.flagged_count} flagged</dd></div>

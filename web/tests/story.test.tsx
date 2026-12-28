@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { Opening } from "@/components/home/Opening";
@@ -13,7 +13,6 @@ const item = {
 
 afterEach(() => {
   cleanup();
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -29,29 +28,35 @@ it("tells no story when no account passes money on", () => {
   expect(tellStory({ transactions: item.transactions.slice(0, 3) } as CaseDetails)).toBeNull();
 });
 
-const motion = (allowed: boolean) =>
-  vi.stubGlobal("matchMedia", (q: string) => ({ matches: allowed && q.includes("no-preference"), addEventListener: () => {}, removeEventListener: () => {} }));
-
-it("starts with the whole picture when motion is reduced, and each step can be chosen", () => {
-  motion(false);
+it("starts with the whole picture, and each step can be chosen", () => {
   const { container } = render(<Opening id="PC-1" example={item} />);
-  expect(container.querySelectorAll(".flow").length).toBe(4);
-  expect(screen.getByRole("button", { name: "Play the story" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /One payment/ }));
-  expect(container.querySelectorAll(".flow").length).toBe(1);
+  const shown = () => container.querySelectorAll(".flow").length;
+  expect(shown()).toBe(4);
+  for (const [name, count] of [["One payment", 1], ["A pattern emerges", 3], ["The money moves on", 4]] as const) {
+    fireEvent.click(screen.getByRole("button", { name }));
+    expect(shown()).toBe(count);
+  }
   expect(screen.getByText(/1 more payment that was not flagged/)).toBeTruthy();
 });
 
-it("plays once by itself and can be paused", async () => {
-  vi.useFakeTimers();
-  motion(true);
-  const { act } = await import("react");
+it("changes the picture when the visitor scrolls to a step", () => {
+  let scrollTo: (part: Element) => void = () => {};
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(private tell: (e: unknown[]) => void) {}
+    observe(part: Element) {
+      if (part.hasAttribute("data-part")) scrollTo = (target) => this.tell([{ isIntersecting: true, target }]);
+    }
+    disconnect() {}
+  });
   const { container } = render(<Opening id="PC-1" example={item} />);
-  const shown = () => container.querySelectorAll(".flow").length;
-  expect(shown()).toBe(1);
-  act(() => void vi.advanceTimersByTime(4700));
-  expect(shown()).toBe(3);
-  fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-  act(() => void vi.advanceTimersByTime(20000));
-  expect(shown()).toBe(3);
+  act(() => scrollTo(container.querySelector("[data-part='2']")!));
+  expect(container.querySelectorAll(".flow").length).toBe(3);
+  expect(screen.getByRole("button", { name: "A pattern emerges" }).getAttribute("aria-current")).toBe("step");
+});
+
+it("can stop the movement", () => {
+  const { container } = render(<Opening id="PC-1" example={item} />);
+  expect(container.querySelector(".story-map.alive")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pause the movement" }));
+  expect(container.querySelector(".story-map.alive")).toBeNull();
 });

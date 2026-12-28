@@ -27,9 +27,10 @@ export function Patterns({ results }: { results: Results }) {
           <li key={key}>
             <TrailShape links={PATTERNS[key]!.links} width={96} height={56} zoom={0.36} />
             <strong>{percent(value)}</strong>{PATTERNS[key]!.name}
+            <span className="meter" aria-hidden="true"><i style={{ width: percent(value) }} /></span>
           </li>
         ))}
-        {none !== undefined && <li className="none"><div className="gap" /><strong>{percent(none)}</strong>No named pattern</li>}
+        {none !== undefined && <li className="none"><div className="gap" /><strong>{percent(none)}</strong>No named pattern<span className="meter" aria-hidden="true"><i style={{ width: percent(none) }} /></span></li>}
       </ul>
       <p className="quiet small">
         The {counts.NONE} test payments without a named pattern are the largest weakness. <Link href="/results">See the full results</Link>

@@ -17,8 +17,8 @@ it("never puts one amount over another in the cases that show all amounts", () =
       return { left: x - half, right: x + half, y };
     });
     shown += boxes.length;
-    boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) =>
-      expect(a.left < b.right && a.right > b.left && Math.abs(a.y - b.y) < 13, c.id).toBe(false)));
+    const covered = boxes.filter((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right && a.right > b.left && Math.abs(a.y - b.y) < 13));
+    expect(covered, c.id).toEqual([]);
     unmount();
   }
   const flagged = cases.reduce((n, c) => n + c.transactions.filter((t) => t.flagged).length, 0);

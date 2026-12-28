@@ -162,6 +162,26 @@ function Answer({ results }: { results: Results | null }) {
   return <p className="answer">{text}: PR-AUC {size}, 95% interval {low.toFixed(3)} to {high.toFixed(3)}.</p>;
 }
 
+/** The five models as bars, to see the answer before the tables. */
+function Race({ results }: { results: Results }) {
+  const best = Math.max(...MODEL_ORDER.map((m) => results.models[m].pr_auc.mean));
+  return (
+    <figure className="race">
+      <figcaption>PR-AUC of each model <span className="quiet">{WORDS.prAuc}</span></figcaption>
+      {MODEL_ORDER.map((name) => {
+        const { mean } = results.models[name].pr_auc;
+        return (
+          <div key={name} className={results.served_model === name ? "served-name" : undefined}>
+            <span>{MODELS[name].name}{results.served_model === name && <span className="tag">Used on this site</span>}</span>
+            <span className="race-bar" aria-hidden="true"><i style={{ width: `${(mean / best) * 100}%`, background: MODELS[name].colour }} /></span>
+            <span className="number">{mean.toFixed(3)}</span>
+          </div>
+        );
+      })}
+    </figure>
+  );
+}
+
 /** The result in everyday words. 100 dots stand for 100 alerts. */
 function InShort({ results }: { results: Results }) {
   const served = results.models[results.served_model];
@@ -173,12 +193,16 @@ function InShort({ results }: { results: Results }) {
         <h1>Of 100 alerts, about {right} are correct</h1>
         <p>
           About {found}% of all laundering payments are found. This is at {results.daily_budget} alerts a day, on synthetic data. The
-          other {100 - right} alerts are normal payments, so a person must check each one.
+          other {100 - right} alerts are normal payments.
         </p>
+        <p className="principle">Risk is a signal for investigation, not proof of wrongdoing.</p>
       </div>
-      <div className="dots" role="img" aria-label={`${right} of 100 dots are filled.`}>
-        {Array.from({ length: 100 }, (_, i) => <span key={i} className={i < right ? "hit" : ""} />)}
-      </div>
+      <figure>
+        <div className="dots" role="img" aria-label={`${right} of 100 dots are filled.`}>
+          {Array.from({ length: 100 }, (_, i) => <span key={i} className={i < right ? "hit" : ""} />)}
+        </div>
+        <figcaption className="legend"><span><i className="hit" />{right} laundering</span><span><i />{100 - right} normal payments</span></figcaption>
+      </figure>
     </>
   );
 }
@@ -235,6 +259,7 @@ export default function ResultsPage() {
               <figcaption><strong>Graph model</strong> Sees the same payment with the money around it.</figcaption>
             </figure>
           </div>
+          {!sample && <Race results={data} />}
         </Study>
       )}
       {data && !sample && <Report results={data} />}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { riskText, span } from "@/lib/format";
-import { bends, curve, journey, layoutMap } from "@/lib/trail";
+import { bends, crossings, curve, journey, layoutMap } from "@/lib/trail";
 import type { Account, Transaction } from "@/lib/types";
 
 const pay = (source: string, target: string, minute: number): Transaction => ({
@@ -57,4 +57,11 @@ it("never shows a risk of exactly 0% or 100%", () => {
   expect(riskText(0.9999)).toBe("over 99%");
   expect(riskText(0.0001)).toBe("under 1%");
   expect(riskText(0.42)).toBe("42%");
+});
+
+it("puts accounts in an order that avoids crossing lines", () => {
+  // In the given order, both pairs of the second step would cross.
+  const payments = [pay("a", "x", 1), pay("b", "y", 2), pay("y", "p", 3), pay("x", "q", 4)];
+  const { points } = layoutMap(accounts("a", "b", "y", "x", "p", "q"), payments);
+  expect(crossings(payments, points)).toBe(0);
 });

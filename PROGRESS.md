@@ -69,6 +69,14 @@ Only `web/` and documents changed. Decisions 62 to 64.
   and 1440 px. Text contrast 4.5:1 or more, day and night (text inside drawings was not measured).
 - Not checked: a real phone, a screen reader, the live site.
 
+## Emerald design (2026-12-28, branch `emerald`, not pushed yet)
+Only `web/` and documents changed. Decisions 65 to 69.
+- New colours for day and night, a home story that follows the scrolling, filters above the case list, payment bars under the map, buttons
+  for the previous and next payment, a clickable tour, a chart of the five models, and one connected line on "How it works".
+- Checked in a local browser: login, open, note, template draft, approve and escalate with a local API. No sideways page scroll on six pages at
+  360, 390, 768, 1024 and 1440 px. Text contrast 4.5:1 or more, day and night (text inside drawings was not measured).
+- Not checked: a real phone, a screen reader, a browser set to reduced motion (only the style rules were read), the live site.
+
 ## What the old site did badly, and what changed (Release 2)
 Used like a first-time visitor on desktop and mobile:
 

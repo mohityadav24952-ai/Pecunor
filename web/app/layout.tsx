@@ -16,15 +16,15 @@ export const metadata: Metadata = {
   description: "Graph-based money laundering detection on synthetic data. A student portfolio project.",
 };
 
-export const viewport: Viewport = { themeColor: "#101722" };
+export const viewport: Viewport = { themeColor: "#050b09" };
 
-/** Runs before the first paint, so a visitor with night mode never sees a white flash. */
-const SAVED_THEME = `try{if(localStorage.getItem("theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+/** Runs before the first paint, so a visitor who chose day colours never sees a dark flash. */
+const SAVED_THEME = `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     // The script changes the attribute before React starts, so React must not complain about the difference.
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: SAVED_THEME }} />
       </head>

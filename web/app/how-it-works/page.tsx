@@ -41,7 +41,7 @@ export default function HowItWorksPage() {
       <section>
         <h2>How to read a case</h2>
         <p>
-          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Dashed lines are other
+          In the money trail, red lines are flagged payments, and a thicker line is a larger amount. Dashed green lines are other
           payments of the same accounts, shown for context.
           Press Replay to see the payments in order. Select a payment to see why it was flagged and which other payments can belong to the
           same journey. Select an account to see what it received and sent.

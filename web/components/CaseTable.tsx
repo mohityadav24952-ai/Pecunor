@@ -43,7 +43,7 @@ export function CaseTable({ cases, order, upwards, selected, onSort, onSelect }:
       <tbody>
         {cases.map((c) => (
           <tr key={c.id} className={c.id === selected ? "selected" : undefined} onClick={() => onSelect(c.id)}>
-            <td className="shape-cell"><TrailShape links={c.trail ?? []} width={80} height={38} zoom={0.3} /></td>
+            <td className="shape-cell"><TrailShape links={c.trail ?? []} width={104} height={52} zoom={0.34} /></td>
             <th scope="row">
               <Link href={`/case?id=${c.id}`} onFocus={() => onSelect(c.id)}>{c.id}</Link>
               <span className="reason">{shapeOf(c.trail ?? []).text}</span>

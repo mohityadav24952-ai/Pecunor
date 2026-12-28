@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 
+import { motionAllowed } from "@/components/usePlayback";
+
 const CHANGED = "theme-changed";
 const root = () => document.documentElement;
 
@@ -10,7 +12,7 @@ function subscribe(update: () => void) {
   return () => window.removeEventListener(CHANGED, update);
 }
 
-function change(dark: boolean) {
+function apply(dark: boolean) {
   root().dataset.theme = dark ? "dark" : "light";
   try {
     localStorage.setItem("theme", root().dataset.theme!);
@@ -20,9 +22,17 @@ function change(dark: boolean) {
   window.dispatchEvent(new Event(CHANGED));
 }
 
+/** The browser fades from one picture of the page to the other, if it can. */
+function change(dark: boolean) {
+  if (!document.startViewTransition || !motionAllowed()) return apply(dark);
+  const fade = document.startViewTransition(() => apply(dark));
+  // A page in the background can skip the fade. The colours have changed anyway, so this is not an error.
+  for (const step of [fade.ready, fade.finished, fade.updateCallbackDone]) step.catch(() => {});
+}
+
 /** Changes between day and night colours. app/layout.tsx applies the saved choice before the page is drawn. */
 export function ThemeButton() {
-  const dark = useSyncExternalStore(subscribe, () => root().dataset.theme === "dark", () => false);
+  const dark = useSyncExternalStore(subscribe, () => root().dataset.theme === "dark", () => true);
   return (
     <button className="theme" aria-label="Night mode" aria-pressed={dark} title={dark ? "Use day colours" : "Use night colours"} onClick={() => change(!dark)}>
       <svg className="moon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" /></svg>

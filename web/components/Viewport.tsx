@@ -17,7 +17,7 @@ type Props = {
 };
 
 /** A drawing that can be zoomed and moved. `buttons` stand in the bar under the drawing. */
-export function useViewport({ width, height, tall = 540, label, className = "", children }: Props) {
+export function useViewport({ width, height, tall = 620, label, className = "", children }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const [view, setView] = useState(WHOLE);

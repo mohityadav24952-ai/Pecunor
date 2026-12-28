@@ -21,7 +21,7 @@ export function Honest({ results }: { results: Results }) {
         <div className="ticks" role="img" aria-label={`${right} of 100 alerts were laundering.`}>
           {Array.from({ length: 100 }, (_, i) => <span key={i} className={i < right ? "hit" : undefined} />)}
         </div>
-        <p className="quiet small">Of 100 alerts, about {right} were laundering (red) and {100 - right} were normal payments.</p>
+        <p className="quiet small">Of 100 alerts, about {right} were laundering (filled) and {100 - right} were normal payments (empty).</p>
       </div>
     </section>
   );

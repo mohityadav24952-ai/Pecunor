@@ -64,12 +64,18 @@ function CaseView({ item, connection, onChange }: ViewProps) {
           <SavedNote value={connection} />
         </div>
         <div className="case-head">
+          <div>
           <p className="case-id"><span>Case {item.id}</span><Status value={item.status} /></p>
           <h1>{shapeText(item.transactions.map((t) => [t.source, t.target, t.flagged]))}</h1>
           <p className="lead">
             All within {span(item.first_time, item.last_time)}.
             {middle && <> Flagged money entered and left account <span className="mono">{middle}</span>.</>}
           </p>
+          </div>
+          <div className="actions">
+            <a className="button" href="#work">Notes and decision</a>
+            <a className="button primary" href="#report">Case report</a>
+          </div>
         </div>
         <dl className="facts">
           <div><dt>Highest risk</dt><dd>{riskText(item.risk)}</dd></div>
@@ -85,7 +91,8 @@ function CaseView({ item, connection, onChange }: ViewProps) {
             head={<><h2>Money trail</h2><p className="quiet small">Select a payment or an account</p></>}
             side={() => account
               ? <AccountPanel account={account} payments={item.transactions} onPayment={choose} />
-              : <PaymentPanel payment={payment} number={item.transactions.indexOf(payment) + 1} fromReport={fromReport} onAccount={chooseAccount} />} />
+              : <PaymentPanel payment={payment} number={item.transactions.indexOf(payment) + 1} count={item.transactions.length}
+                  onStep={(n) => choose(item.transactions[n - 1]!.tx_id)} fromReport={fromReport} onAccount={chooseAccount} />} />
         </section>
       </div>
       <div className="case-rest">
@@ -103,7 +110,7 @@ function CaseView({ item, connection, onChange }: ViewProps) {
             : <AccountTable items={totals} selected={account?.id} onSelect={(id) => { chooseAccount(id); toTrail(); }} />}
         </section>
       </div>
-      <div className="work">
+      <div className="work" id="work">
         <CaseWork item={item} connection={connection} loggedIn={loggedIn} onLogin={lookAgain} onChange={onChange} />
         <Assistant item={item} connection={connection} loggedIn={loggedIn} onLogin={lookAgain} onPayment={showFromReport}
           onSaved={() => void getLiveCase(item.id).then(onChange, () => undefined)} />

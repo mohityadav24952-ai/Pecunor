@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { StoryMap } from "@/components/home/StoryMap";
 import { motionAllowed } from "@/components/usePlayback";
 import { BRAND } from "@/lib/brand";
-import { type Story, tellStory } from "@/lib/story";
+import { tellStory } from "@/lib/story";
 import type { CaseDetails } from "@/lib/types";
 
-const STEP_MS = 4600;
-const NARROW = "(max-width: 760px)";
+const NARROW = "(max-width: 960px)";
 
 const watchWidth = (change: () => void) => {
   const query = window.matchMedia?.(NARROW);
@@ -19,75 +18,89 @@ const watchWidth = (change: () => void) => {
 };
 const useNarrow = () => useSyncExternalStore(watchWidth, () => !!window.matchMedia?.(NARROW).matches, () => false);
 
-/** The story plays once by itself. Without motion, it starts with the whole picture. */
-function useSteps(count: number) {
-  const [at, setAt] = useState(() => (motionAllowed() ? 0 : count - 1));
-  const [playing, setPlaying] = useState(motionAllowed);
-  const last = at === count - 1;
+/** The part of the story that is at reading height, and if the story is on screen at all. */
+function useReading(ready: boolean, narrow: boolean) {
+  const box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const [onScreen, setOnScreen] = useState(true);
   useEffect(() => {
-    if (!playing || last) return;
-    const timer = setTimeout(() => setAt(at + 1), STEP_MS);
-    return () => clearTimeout(timer);
-  }, [playing, last, at]);
-  return {
-    at, playing: playing && !last,
-    choose: (step: number) => { setPlaying(false); setAt(step); },
-    toggle: () => {
-      if (last) setAt(0);
-      setPlaying(last || !playing);
-    },
+    if (!ready || !box.current || typeof IntersectionObserver === "undefined") return;
+    const parts = [...box.current.querySelectorAll<HTMLElement>("[data-part]")];
+    // On a phone the picture covers the upper half, so the words are read lower on the screen.
+    const reading = new IntersectionObserver((entries) => {
+      const seen = entries.find((e) => e.isIntersecting);
+      if (seen) setAt(Number((seen.target as HTMLElement).dataset.part));
+    }, { rootMargin: narrow ? "-72% 0px -27% 0px" : "-52% 0px -47% 0px" });
+    parts.forEach((p) => reading.observe(p));
+    const whole = new IntersectionObserver(([e]) => e && setOnScreen(e.isIntersecting));
+    whole.observe(box.current);
+    return () => { reading.disconnect(); whole.disconnect(); };
+  }, [ready, narrow]);
+  const go = (part: number) => {
+    setAt(part);
+    box.current?.querySelector(`[data-part="${part}"]`)?.scrollIntoView?.({ behavior: motionAllowed() ? "smooth" : "auto", block: narrow ? "end" : "center" });
   };
+  return { box, at, onScreen, go };
 }
 
-function Stage({ story, left }: { story: Story; left: number }) {
-  const { at, playing, choose, toggle } = useSteps(story.chapters.length);
+/** What the product is, and one real case that tells its own story while the visitor scrolls. */
+export function Opening({ id, example }: { id: string; example?: CaseDetails }) {
+  const story = example ? tellStory(example) : null;
   const narrow = useNarrow();
+  const { box, at, onScreen, go } = useReading(!!story, narrow);
+  const [still, setStill] = useState(false);
+  const left = story && example ? example.transactions.length - story.payments.length : 0;
   return (
-    <>
-      <div className="stage"><StoryMap story={story} at={at} narrow={narrow} /></div>
-      <div className="chapters-area">
-        <ol className="chapters" style={{ "--step": `${STEP_MS}ms` } as CSSProperties}>
+    <div className="band opening" ref={box}>
+      <div className="intro" data-part="0">
+        <div>
+          <h1>See how suspicious money moves</h1>
+          <p>
+            One payment can look ordinary. Together, connected payments can show a suspicious pattern. {BRAND} follows the trail, explains the
+            risk and helps a person check the evidence.
+          </p>
+          <div className="actions">
+            <Link className="button primary" href={`/case?id=${id}`}>Explore a case</Link>
+            <Link className="button" href="/tour">Take the tour</Link>
+          </div>
+        </div>
+      </div>
+      <div className="stage">
+        {story && (
+          <>
+            <StoryMap id={id} story={story} at={at} narrow={narrow} alive={onScreen && !still} />
+            <div className="stage-foot">
+              <ol className="rail">
+                {story.chapters.map((c, i) => (
+                  <li key={c.title} className={i + 1 < at ? "past" : undefined}>
+                    <button aria-current={i + 1 === at ? "step" : undefined} onClick={() => go(i + 1)}>{c.title}</button>
+                  </li>
+                ))}
+              </ol>
+              <button className="still" onClick={() => setStill(!still)} aria-label={still ? "Play the movement" : "Pause the movement"}>{still ? "Play" : "Pause"}</button>
+            </div>
+          </>
+        )}
+      </div>
+      {story && (
+        <ol className="chapters">
           {story.chapters.map((c, i) => (
-            <li key={c.title} className={i < at ? "past" : i === at ? `now${playing ? " playing" : ""}` : undefined}>
-              <button aria-current={i === at ? "step" : undefined} onClick={() => choose(i)}>
-                <span className="chapter-bar" aria-hidden="true"><i /></span>
-                <strong>{c.title}</strong>
-                <span>{c.text}</span>
-              </button>
+            <li key={c.title} className={`chapter${i + 1 === at ? " now" : ""}`} data-part={i + 1}>
+              <div>
+                <span className="step">Step {i + 1} of {story.chapters.length}</span>
+                <h2>{c.title}</h2>
+                <p>{c.text}</p>
+                {i === story.chapters.length - 1 && (
+                  <>
+                    {left > 0 && <p className="small">The case has {left} more {left === 1 ? "payment that was" : "payments that were"} not flagged, left out here.</p>}
+                    <div className="actions"><Link className="button primary" href={`/case?id=${id}`}>Open case {id}</Link></div>
+                  </>
+                )}
+              </div>
             </li>
           ))}
         </ol>
-        <div className="story-foot">
-          <button onClick={toggle}>
-            <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
-              <path d={playing ? "M2 1h3.5v12H2zM8.5 1H12v12H8.5z" : "M2.5 0.8 13 7 2.5 13.2z"} fill="currentColor" />
-            </svg>
-            {playing ? "Pause" : "Play the story"}
-          </button>
-          {left > 0 && <p className="quiet small">The case has {left} more {left === 1 ? "payment that was" : "payments that were"} not flagged, left out here.</p>}
-        </div>
-      </div>
-    </>
-  );
-}
-
-/** What the product is, and one real case that tells its own story. */
-export function Opening({ id, example }: { id: string; example?: CaseDetails }) {
-  const story = example ? tellStory(example) : null;
-  return (
-    <div className="band opening">
-      <div className="intro">
-        <h1>See how suspicious money moves</h1>
-        <p>
-          Criminals hide money by passing it through many accounts. {BRAND} finds these paths, shows them as one picture and explains why each
-          payment was flagged.
-        </p>
-        <div className="actions">
-          <Link className="button primary" href={`/case?id=${id}`}>Investigate this case</Link>
-          <Link className="button plain" href="/tour">Take the tour</Link>
-        </div>
-      </div>
-      {story && example ? <Stage story={story} left={example.transactions.length - story.payments.length} /> : <div className="stage" />}
+      )}
     </div>
   );
 }

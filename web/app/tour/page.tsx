@@ -37,7 +37,7 @@ export default function TourPage() {
   return (
     <div className="band tour">
       <div className="tour-top">
-        <h1>Follow the money in one case</h1>
+        <div><h1>Follow the money in one case</h1><p className="quiet">Five short steps. The map shows only what each step is about.</p></div>
         <Link href="/cases">Skip the tour</Link>
       </div>
       {error && <p className="message error" role="alert">The tour could not be loaded. Reload the page to try again.</p>}
@@ -47,10 +47,16 @@ export default function TourPage() {
         </div>
         {step && (
           <div className="board-side">
-            <div className="steps-bar" aria-hidden="true">{steps.map((s, i) => <span key={s.title} className={i <= at ? "on" : ""} />)}</div>
             <p className="quiet small">Step {at + 1} of {steps.length}</p>
-            <h2 ref={heading} tabIndex={-1}>{step.title}</h2>
-            <p>{step.text}</p>
+            <ol className="guide">
+              {steps.map((s, i) => (
+                <li key={s.title} className={i < at ? "past" : i === at ? "now" : undefined}>
+                  {i === at
+                    ? <><h2 ref={heading} tabIndex={-1}>{s.title}</h2><p>{s.text}</p></>
+                    : <button onClick={() => go(i)}>{s.title}</button>}
+                </li>
+              ))}
+            </ol>
             <div className="actions">
               {last
                 ? <Link className="button primary" href={`/case?id=${TOUR_CASE}`}>Open this case</Link>

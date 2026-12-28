@@ -65,6 +65,7 @@ export function drawMap({ accounts, transactions, onSelect, onAccount, account, 
   const offsets = bends(transactions);
   const lines = widths(transactions);
   const visible = new Set(transactions.flatMap((t, i) => (/hidden|pale/.test(state(t, i)) ? [] : [t.source, t.target])));
+  const chosen = transactions.find((t, i) => /selected/.test(state(t, i)));
   const links = (id: string) => transactions.filter((t) => t.source === id || t.target === id).length;
   const ways = transactions.map((t, i) => curve(points.get(t.source)!, points.get(t.target)!, offsets[i] ?? 0));
   const amounts = placeAmounts(transactions.map((t, i) => ({
@@ -97,9 +98,10 @@ export function drawMap({ accounts, transactions, onSelect, onAccount, account, 
         {accounts.map((a) => {
           const p = points.get(a.id)!;
           return (
-            <g key={a.id} className={`account${visible.has(a.id) ? "" : " waiting"}${onAccount ? " choice" : ""}${a.id === account ? " selected" : ""}`}
+            <g key={a.id} className={`account${visible.has(a.id) ? "" : " waiting"}${onAccount ? " choice" : ""}${a.id === account ? " selected" : a.id === chosen?.source || a.id === chosen?.target ? " end" : ""}`}
               onClick={onAccount && (() => onAccount(a.id))}>
               <title>{`${a.id}, ${a.role}`}</title>
+              {(a.id === account || a.id === chosen?.source || a.id === chosen?.target) && <circle className="aura" cx={p.x} cy={p.y} r="20" />}
               {a.id === reached && <circle className="ring" cx={p.x} cy={p.y} r="14" />}
               <AccountMark account={a} x={p.x} y={p.y} />
               <text x={p.x} y={p.y + 29} textAnchor="middle">{shortId(a.id)}</text>

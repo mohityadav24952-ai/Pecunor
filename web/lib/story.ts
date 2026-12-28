@@ -26,12 +26,12 @@ export function tellStory(item: CaseDetails): Story | null {
     chapters: [
       { title: "One payment", text: `${money(first.amount_usd)} goes from one account to another. On its own, it says very little.`, show: ids([first]) },
       {
-        title: "Then a pattern",
+        title: "A pattern emerges",
         text: `${plural(senders, "account")} pay the same account within ${span(into[0]!.time, into.at(-1)!.time)}. Together they send ${money(sum(into))}.`,
         show: ids(into),
       },
       { title: "The money moves on", text: `That account sends ${money(sum(out))} to ${plural(receivers, "other account")}.`, show: ids(payments) },
-      { title: "A person decides", text: `The model flags these ${payments.length} payments as one case. An investigator checks the evidence.`, show: ids(payments) },
+      { title: "A human investigates", text: `The model flags these ${payments.length} payments as one case. An investigator checks the evidence and decides.`, show: ids(payments) },
     ],
   };
 }

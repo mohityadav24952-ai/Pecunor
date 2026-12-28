@@ -13,6 +13,22 @@ export const ARROW = 13;
 const FULL_SIZE = { radius: RADIUS, arrow: ARROW, lift: 70 };
 const LAST_COLUMN = 6;
 
+const ROUNDS = 6;
+
+/** How many pairs of payments cross between the same two columns, and how many accounts a payment inside one column has to pass. */
+export function crossings(links: Link[], points: Map<string, Point>): number {
+  const lines = links.map((t) => {
+    const [a, b] = [points.get(t.source)!, points.get(t.target)!];
+    return a.x <= b.x ? [a, b] as const : [b, a] as const;
+  });
+  let count = 0;
+  lines.forEach(([a, b], i) => {
+    if (a.x === b.x) for (const p of points.values()) if (p.x === a.x && (p.y - a.y) * (p.y - b.y) < 0) count++;
+    for (const [c, d] of lines.slice(i + 1)) if (a.x === c.x && b.x === d.x && (a.y - c.y) * (b.y - d.y) < 0) count++;
+  });
+  return count;
+}
+
 /**
  * Place accounts in columns, so money moves from left to right.
  * An account moves to the right of everyone who paid it, until it starts to pay others. Loops then point back left.
@@ -46,17 +62,34 @@ export function layoutMap(accounts: Pick<Account, "id">[], payments: Link[], col
   const used = [...columns.keys()].sort((a, b) => a - b);
   const tallest = Math.max(1, ...[...columns.values()].map((c) => c.length));
   const height = MARGIN * 2 + (tallest - 1) * ROW;
-  const points = new Map<string, Point>();
-  used.forEach((c, position) => {
-    // Accounts stand at the average height of the accounts that paid them. This avoids many crossing lines.
-    const pull = (id: string) => {
-      const ys = links.flatMap((t) => (t.target === id ? [points.get(t.source)?.y ?? height / 2] : []));
-      return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : height / 2;
-    };
-    const ids = [...(columns.get(c) ?? [])].sort((a, b) => pull(a) - pull(b));
+  let points = new Map<string, Point>();
+  const place = (c: number, ids: string[]) => {
     const top = (height - (ids.length - 1) * ROW) / 2;
-    ids.forEach((id, i) => points.set(id, { x: MARGIN + position * columnWidth, y: top + i * ROW }));
-  });
+    ids.forEach((id, i) => points.set(id, { x: MARGIN + used.indexOf(c) * columnWidth, y: top + i * ROW }));
+  };
+  // Accounts stand at the average height of the accounts they trade with. Going over the columns a few times, from left to right
+  // and back, removes many crossing lines. The best picture is kept.
+  let best = points;
+  let fewest = Infinity;
+  for (let round = 0; round < ROUNDS; round++) {
+    const back = round % 2 === 1;
+    for (const c of back ? [...used].reverse() : used) {
+      const ids = columns.get(c) ?? [];
+      const pull = new Map(ids.map((id) => {
+        const ys = links.flatMap((t) => {
+          const other = t.target === id ? t.source : t.source === id ? t.target : "";
+          const place = other && points.get(other);
+          // In the first round only the columns on the left have a place.
+          return place && (round < 1 || (column.get(other)! > c) === back) && column.get(other) !== c ? [place.y] : [];
+        });
+        return [id, ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : (points.get(id)?.y ?? height / 2)];
+      }));
+      place(c, [...ids].sort((a, b) => pull.get(a)! - pull.get(b)! || (points.get(a)?.y ?? 0) - (points.get(b)?.y ?? 0)));
+    }
+    const crossed = crossings(links, points);
+    if (crossed < fewest) [best, fewest] = [new Map(points), crossed];
+  }
+  points = best;
   return { points, width: MARGIN * 2 + Math.max(0, used.length - 1) * columnWidth, height };
 }
 

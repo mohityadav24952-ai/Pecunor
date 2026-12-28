@@ -45,6 +45,21 @@ function Legend({ roles }: { roles: boolean }) {
   );
 }
 
+/** One bar for each payment, in time order, above the slider. Taller bars are larger amounts. The table offers the same choice to a keyboard. */
+function TimeBars({ transactions, shown, selected, onSelect }: { transactions: Transaction[]; shown: number; selected?: string; onSelect?: (id: string) => void }) {
+  const most = Math.max(...transactions.map((t) => t.amount_usd), 1);
+  return (
+    <div className="time-bars" aria-hidden="true">
+      {transactions.map((t, i) => (
+        <span key={t.tx_id} className={`${t.flagged ? "flagged" : ""}${i >= shown ? " later" : ""}${t.tx_id === selected ? " selected" : ""}`}
+          title={`P${i + 1}, ${money(t.amount_usd)}, ${time(t.time)}`} onClick={() => onSelect?.(t.tx_id)}>
+          <i style={{ height: `${18 + 82 * Math.sqrt(Math.max(t.amount_usd, 0) / most)}%` }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function MoneyTrail({
   accounts, transactions, selected, focused = false, account, onSelect, onAccount, onShowAll, head, side,
 }: Props) {
@@ -55,7 +70,7 @@ export function MoneyTrail({
     if (i >= shown) return " hidden";
     if (account) return t.source === account || t.target === account ? "" : " pale";
     if (path && !path.has(t.tx_id)) return " pale";
-    if (!path) return "";
+    if (!path) return t.tx_id === selected ? " selected" : "";
     return t.tx_id === selected ? " journey selected" : " journey";
   };
   const latest = transactions[shown - 1];
@@ -72,21 +87,24 @@ export function MoneyTrail({
       <div className="board-main">
         {drawing}
         <div className="player">
+          <div className="time-track">
+            <TimeBars transactions={transactions} shown={shown} selected={account ? undefined : selected} onSelect={onSelect} />
+            <input type="range" min={0} max={transactions.length} value={shown} aria-label="Payments shown"
+              aria-valuetext={`${shown} of ${transactions.length} payments`} onChange={(e) => seek(Number(e.target.value))} />
+          </div>
           <button className="play" onClick={toggle}>
             <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true">
               <path d={playing ? "M2 1h3.5v12H2zM8.5 1H12v12H8.5z" : "M2.5 0.8 13 7 2.5 13.2z"} fill="currentColor" />
             </svg>
             {playing ? "Pause" : "Replay"}
           </button>
-          <input type="range" min={0} max={transactions.length} value={shown} aria-label="Payments shown"
-            aria-valuetext={`${shown} of ${transactions.length} payments`} onChange={(e) => seek(Number(e.target.value))} />
           <span className="player-text">
             <strong>{money(total)}</strong> flagged
             <span className="quiet">{latest ? `${time(latest.time)} UTC` : "Start"}</span>
           </span>
           {(focused || account) && onShowAll && <button onClick={onShowAll}>Show all</button>}
           {buttons}
-          <div className="switch" role="group" aria-label="View">
+          <div className="switch" role="group" aria-label="View of the trail">
             <button aria-pressed={mode === "map"} onClick={() => setMode("map")}>Map</button>
             <button aria-pressed={mode === "time"} onClick={() => setMode("time")}>Timeline</button>
           </div>

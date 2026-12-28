@@ -7,12 +7,19 @@ import { meaning, WORDS } from "@/lib/words";
 const ROLES = { source: "Only sends in this case", "pass-through": "Receives and sends", destination: "Only receives in this case" };
 
 /** The selected payment and why the model flagged it. */
-export function PaymentPanel({ payment, number, fromReport, onAccount }: {
-  payment: Transaction; number: number; fromReport: boolean; onAccount: (id: string) => void;
+export function PaymentPanel({ payment, number, count, fromReport, onAccount, onStep }: {
+  payment: Transaction; number: number; count: number; fromReport: boolean; onAccount: (id: string) => void;
+  /** Go to another payment by its number. */
+  onStep: (number: number) => void;
 }) {
   const most = Math.max(...payment.reasons.map((r) => r.impact));
   return (
     <section className="board-side" aria-labelledby="payment-title" aria-live="polite">
+      <div className="stepper">
+        <span className="quiet small">Payment {number} of {count}</span>
+        <button aria-label="Previous payment" disabled={number === 1} onClick={() => onStep(number - 1)}>‹</button>
+        <button aria-label="Next payment" disabled={number === count} onClick={() => onStep(number + 1)}>›</button>
+      </div>
       <h2 id="payment-title">{payment.flagged ? `Why payment P${number} was flagged` : `Payment P${number} was not flagged`}</h2>
       <p className="amount">{money(payment.amount_usd)}</p>
       {fromReport && <p><a href="#report">Back to the report</a></p>}
@@ -52,6 +59,10 @@ export function AccountPanel({ account, payments, onPayment }: {
         <div><dt>Sent</dt><dd>{money(account.sent)} in {plural(account.out, "payment")}</dd></div>
         <div><dt>Flagged</dt><dd>{plural(account.flagged, "payment")}</dd></div>
       </dl>
+      <div className="balance" aria-hidden="true">
+        <span>In</span><Weight value={account.received} most={Math.max(account.received, account.sent, 1)} />
+        <span>Out</span><Weight value={account.sent} most={Math.max(account.received, account.sent, 1)} />
+      </div>
       <p className="quiet small">Totals of this case only. The account can have other payments.</p>
       <ul className="touching">
         {payments.map((t, i) => (t.source === account.id || t.target === account.id) && (
