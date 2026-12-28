@@ -1,18 +1,44 @@
-# Pecunor: Graph-Based Money Laundering Detection
+# Pecunor
 
-Pecunor scores bank transactions, groups suspicious ones into cases, shows the money trail and explains why each payment
-was flagged. A human investigator makes the decision.
+**One payment tells you little. The connections tell the story.**
 
-**Live demo:** https://pecunor.vercel.app. The free API sleeps when nobody uses it. Until it wakes, the dashboard shows
-saved demo cases.
+Pecunor is a graph-based money laundering detection project. It gives each payment a risk, joins the risky ones into cases,
+replays how the money moved and explains why each payment was flagged. A person makes every decision.
 
-> **All data is synthetic.** This is a student portfolio project. It uses no real bank data, has no real users and does
-> not claim legal compliance.
+[**Open the live app**](https://pecunor.vercel.app) · [How we tested it](docs/MODEL_CARD.md) · [Architecture](docs/ARCHITECTURE.md)
 
-**Research question:** how much does graph information improve laundering detection over a strong tabular model, and for
-which laundering patterns?
+[![Pecunor home page: see how suspicious money moves](docs/screenshots/home-desktop.jpg)](https://pecunor.vercel.app)
 
-## Results
+<!-- video:start -->
+> **Video (about 2 minutes):** link coming soon.
+<!-- video:end -->
+
+> **All data is synthetic.** This is a student project. It uses no real bank data, has no real users and does not claim
+> legal compliance. The free server sleeps when nobody uses it. Until it wakes, the app shows saved example cases.
+
+## The story of one case
+On 9 September, an account receives $1,288. Nothing looks wrong.
+
+Over the next 30 hours, six other accounts pay the same account. In the same hours, it pays three more. Seven payments in,
+three payments out, about $90,000 in total. Each payment alone looks ordinary. Together they look like a chain of "mule"
+accounts, which criminals use to hide where money came from.
+
+This is case `PC-0003` in the app. You can replay it and click any payment to see why it was flagged.
+
+![Case PC-0003 with the money trail and the reasons](docs/screenshots/case-desktop.jpg)
+
+Finding such a case is hard. In the test data, only about 1 payment in 1,000 is laundering. So we asked one question:
+
+**How much does it help to look at the connections between accounts, and not only at each payment?**
+
+## What we found
+**It helps a lot.** With graph features, the PR-AUC of the same LightGBM model rises from 0.207 to 0.436. PR-AUC tells how well a
+model finds rare cases, from 0 to 1.
+
+- **Of 100 alerts, about 44 are laundering** at 500 alerts a day. Picking payments at random, it would be about 1 in 1,000.
+- **It finds about 46% of all laundering payments** with the same number of alerts.
+- **A graph neural network was not clearly better** than LightGBM with graph features. The app uses LightGBM.
+
 <!-- results:start -->
 Dataset: hi_small (synthetic). Test opened: 2026-12-26T01:32:37+00:00. Budget: 500 alerts per day.
 
@@ -29,27 +55,32 @@ Dataset: hi_small (synthetic). Test opened: 2026-12-26T01:32:37+00:00. Budget: 5
 - GNN against LightGBM with graph features: PR-AUC +0.008 (-0.026 to +0.041), not clear, the interval includes zero.
 <!-- results:end -->
 
-**Answer to the research question:** on this synthetic test, adding graph features to LightGBM raises PR-AUC from 0.207 to 0.436.
-The gain is clear for all 8 named patterns, but there is no gain for laundering without a named pattern.
-No clear overall difference was found between the GNN and LightGBM with graph features.
+### Where it fails
+- All 1,000 test alerts are ACH bank transfers. It missed all 122 laundering payments of other types, such as cheque, card and cash.
+- The gain is clear for all 8 named laundering patterns. There is no gain for laundering without a named pattern, and all
+  models miss almost all of it.
+- On LI-Small, a dataset where laundering is rarer, scores are much lower.
 
-Important limits: all 1,000 test alerts of the served model are ACH payments, so it missed all 122 laundering payments of
-other types. All models miss almost all of the laundering without a named pattern. On LI-Small, where laundering is rarer,
-scores are much lower. Details: [model card](docs/MODEL_CARD.md).
+The [model card](docs/MODEL_CARD.md) has the full results. Runs on the built-in fake sample only prove that the code works. They are never
+reported as model performance.
 
-Runs on the built-in fake sample only prove that the code works. They are never reported as model performance.
+## A look inside the app
+| Cases | Model results |
+|---|---|
+| ![List of cases with the shape of each money trail](docs/screenshots/cases-desktop.jpg) | ![Model results with 44 of 100 alerts correct](docs/screenshots/results-desktop.jpg) |
+| **Find a case by its shape.** Many pay one, one pays many, or passed on. | **See what the model gets right and wrong**, with the limits on the same page. |
+| ![Report draft with sources for each sentence](docs/screenshots/report-desktop.jpg) | ![Guided tour of one case](docs/screenshots/tour-desktop.jpg) |
+| **Read a report draft.** Each sentence links to a payment or an official document. | **Take the tour.** Five short steps, no knowledge of banking needed. |
 
-## Case assistant (Release 2)
-![Case page with the money trail and the reasons](docs/screenshots/case-desktop.jpg)
-
+## The case assistant
 An investigator clicks **Create draft report**. A small LangGraph agent collects the facts, searches notes on official Indian rules
-(RBI, FIU-IND) and writes a draft. Every sentence cites a payment or a document section. Plain code then checks all amounts,
-dates, counts and ids. A person approves, edits or rejects the draft. Without an AI key, a template writes the report.
+(RBI, FIU-IND) and writes a draft. Plain code then checks every amount, date, count and id. A person approves, edits or
+rejects the draft. Without an AI key, or when a draft fails the check, a template writes the report.
 
-- The agent has no write access, never decides guilt and says when evidence is weak.
+- The agent cannot change a case, never decides guilt and says when evidence is weak.
 - The checker found 1,215 of 1,232 planted errors. All 17 misses were a wrong document section, which only a person can judge.
-- Without the checker, 29 of 42 AI drafts had an error or a missing fact. With it, such drafts are repaired once or replaced by the template.
-- Nothing here is human-checked yet. Details: [evaluation](docs/EVALUATION.md).
+- Without the checker, 29 of 42 AI drafts had an error or a missing fact.
+- No person has checked these labels yet. Details: [evaluation](docs/EVALUATION.md).
 
 ## How it works
 ```mermaid
@@ -64,10 +95,11 @@ flowchart LR
   G <--> H
 ```
 
-What I took care of:
+What we took care of:
 - **No looking into the future.** Tests delete later payments and check that no earlier feature changes. The GNN has the
   same test.
-- **The date trap.** In the days after the main period, 59% of payments are laundering. They are removed and measured separately.
+- **The date trap.** In the days after the main period, 59% of payments are laundering. A model could cheat with the date, so
+  these days are removed and measured separately.
 - **A fair comparison.** The GNN and the graph-feature model start from the same tabular features and get the same number
   of tuning trials.
 - **Honest uncertainty.** 3 seeds, and intervals that keep payments of one laundering scheme together.
@@ -103,6 +135,9 @@ To log in locally, copy `.env.example` to `.env` and fill it with `run.py secret
 [Kaggle steps](docs/KAGGLE.md) · [Deployment](docs/DEPLOYMENT.md) · [Interview guide](docs/INTERVIEW_GUIDE.md) ·
 [Assistant evaluation](docs/EVALUATION.md) · [Official sources](docs/SOURCES.md) ·
 [Training report](docs/TRAINING_REPORT.md) ([PDF](docs/TRAINING_REPORT.pdf)) · [Training log](docs/TRAINING_LOG.md)
+
+## Built by
+Mohit Kumar Yadav and Suraj Barthwal.
 
 ## Credit
 - Data: IBM Transactions for Anti Money Laundering by Erik Altman, under the
