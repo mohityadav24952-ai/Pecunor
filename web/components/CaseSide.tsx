@@ -16,6 +16,17 @@ export function PaymentPanel({ payment, number, fromReport, onAccount }: {
       <h2 id="payment-title">{payment.flagged ? `Why payment P${number} was flagged` : `Payment P${number} was not flagged`}</h2>
       <p className="amount">{money(payment.amount_usd)}</p>
       {fromReport && <p><a href="#report">Back to the report</a></p>}
+      {payment.reasons.length > 0 && (
+        <>
+          <p className="quiet small">What raised the risk, strongest first</p>
+          <ol className="reasons">
+            {payment.reasons.map((r) => (
+              <li key={r.feature}>{r.text}<span className="meaning">{meaning(r)}</span><Weight value={r.impact} most={most} /></li>
+            ))}
+          </ol>
+          <p className="quiet small side-note">{WORDS.risk} Counts can include payments outside this case.</p>
+        </>
+      )}
       <dl className="pairs">
         <div><dt>From</dt><dd><button className="link mono" onClick={() => onAccount(payment.source)}>{payment.source}</button></dd></div>
         <div><dt>To</dt><dd><button className="link mono" onClick={() => onAccount(payment.target)}>{payment.target}</button></dd></div>
@@ -24,16 +35,6 @@ export function PaymentPanel({ payment, number, fromReport, onAccount }: {
         <div><dt>Risk</dt><dd>{payment.risk === null ? "Not flagged, shown for context" : riskText(payment.risk)}</dd></div>
         <div><dt>Reference</dt><dd className="mono">{payment.tx_id}</dd></div>
       </dl>
-      {payment.reasons.length > 0 && (
-        <>
-          <p className="quiet small">What raised the risk, strongest first. Counts can include payments outside this case. {WORDS.risk}</p>
-          <ol className="reasons">
-            {payment.reasons.map((r) => (
-              <li key={r.feature}>{r.text}<span className="meaning">{meaning(r)}</span><Weight value={r.impact} most={most} /></li>
-            ))}
-          </ol>
-        </>
-      )}
     </section>
   );
 }

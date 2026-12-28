@@ -61,6 +61,14 @@ Only `web/` changed: no API, model, data or result was touched. A first, all-dar
 - Added after that: a day and night button (decision 61). Checked locally in night mode: text contrast on all pages, print, 360, 390 and
   1440 px.
 
+## Easier first visit (2026-12-28, branch `ui-story`, not merged yet)
+Only `web/` and documents changed. Decisions 62 to 64.
+- Home: a case that explains itself in four steps, then three cases to start with. Case page: plain title, amounts on the lines of small
+  cases, reasons first. Larger headings and more space on all pages.
+- Checked with a local API: login, open, note, template draft, approve, escalate. No sideways page scroll on six pages at 360, 768, 1024
+  and 1440 px. Text contrast 4.5:1 or more, day and night (text inside drawings was not measured).
+- Not checked: a real phone, a screen reader, the live site.
+
 ## What the old site did badly, and what changed (Release 2)
 Used like a first-time visitor on desktop and mobile:
 

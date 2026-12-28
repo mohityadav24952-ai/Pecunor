@@ -20,10 +20,6 @@ export const STATUS_TEXT: Record<Status, string> = {
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 export const money = (value: number) => usd.format(value);
 
-const short = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
-/** "$79.8M", where there is no room for the full amount. */
-export const shortMoney = (value: number) => short.format(value);
-
 export const percent = (value: number, digits = 0) => `${(value * 100).toFixed(digits)}%`;
 
 /** Very high and very low risks are not rounded to 100% or 0%, because the model is never certain. */

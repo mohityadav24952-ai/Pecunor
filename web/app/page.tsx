@@ -21,7 +21,7 @@ export default function HomePage() {
   const measured = results && results.data_kind !== "sample" ? results : undefined;
   return (
     <>
-      <Opening example={example} />
+      <Opening id={EXAMPLE} example={example} />
       {error && <p className="message error" role="alert">{error} Reload the page to try again.</p>}
       <Glance cases={loaded?.data} connection={connection} />
       {example && <OnePayment example={example} />}

@@ -61,8 +61,8 @@ export function AccountMark({ account, x, y }: { account: Account; x: number; y:
 }
 
 /** Accounts as marks, payments as arrows from left to right. */
-export function drawMap({ accounts, transactions, onSelect, onAccount, account, state, moving, reached }: DrawProps, columnWidth?: number): Drawing {
-  const { points, width, height } = layoutMap(accounts, transactions, columnWidth);
+export function drawMap({ accounts, transactions, onSelect, onAccount, account, state, moving, reached }: DrawProps): Drawing {
+  const { points, width, height } = layoutMap(accounts, transactions);
   const offsets = bends(transactions);
   const lines = widths(transactions);
   const visible = new Set(transactions.flatMap((t, i) => (/hidden|pale/.test(state(t, i)) ? [] : [t.source, t.target])));

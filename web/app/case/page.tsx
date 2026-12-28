@@ -64,9 +64,10 @@ function CaseView({ item, connection, onChange }: ViewProps) {
           <SavedNote value={connection} />
         </div>
         <div className="case-head">
-          <div className="case-title"><h1>Case {item.id}</h1><Status value={item.status} /></div>
-          <p>
-            {shapeText(item.transactions.map((t) => [t.source, t.target, t.flagged]))}, within {span(item.first_time, item.last_time)}.
+          <p className="case-id"><span>Case {item.id}</span><Status value={item.status} /></p>
+          <h1>{shapeText(item.transactions.map((t) => [t.source, t.target, t.flagged]))}</h1>
+          <p className="lead">
+            All within {span(item.first_time, item.last_time)}.
             {middle && <> Flagged money entered and left account <span className="mono">{middle}</span>.</>}
           </p>
         </div>

@@ -21,12 +21,13 @@ type Props = {
   onSelect?: (id: string) => void;
   onAccount?: (id: string) => void;
   onShowAll?: () => void;
-  /** The opening screen: only the map, with amounts on the lines. */
-  simple?: boolean;
   head?: ReactNode;
   /** The panel beside the map. It gets the number of payments that the replay has shown. */
   side?: (shown: number) => ReactNode;
 };
+
+/** Up to this many payments, the amounts can stand on the lines without covering each other. */
+const FEW = 16;
 
 function Legend({ roles }: { roles: boolean }) {
   return (
@@ -45,7 +46,7 @@ function Legend({ roles }: { roles: boolean }) {
 }
 
 export function MoneyTrail({
-  accounts, transactions, selected, focused = false, account, onSelect, onAccount, onShowAll, simple = false, head, side,
+  accounts, transactions, selected, focused = false, account, onSelect, onAccount, onShowAll, head, side,
 }: Props) {
   const [mode, setMode] = useState<"map" | "time">("map");
   const { shown, moving, playing, toggle, seek } = usePlayback(transactions.length);
@@ -63,10 +64,10 @@ export function MoneyTrail({
   const total = transactions.reduce((sum, t, i) => (t.flagged && i < arrived ? sum + t.amount_usd : sum), 0);
   const reached = playing && moving === null ? latest?.target : undefined;
   const parts = { accounts, transactions, onSelect, onAccount, account, state, moving, reached };
-  const { width, height, label, content } = mode === "map" ? drawMap(parts, simple ? 270 : undefined) : drawTimeline(parts);
-  const { drawing, buttons } = useViewport({ width, height, label, tall: simple ? 430 : undefined, className: simple ? "labelled" : "", children: content });
+  const { width, height, label, content } = mode === "map" ? drawMap(parts) : drawTimeline(parts);
+  const { drawing, buttons } = useViewport({ width, height, label, className: transactions.length <= FEW ? "labelled" : "", children: content });
   return (
-    <div className={`board${side ? " with-side" : ""}${simple ? " simple" : ""}`}>
+    <div className={`board${side ? " with-side" : ""}`}>
       {head && <div className="board-head">{head}</div>}
       <div className="board-main">
         {drawing}
@@ -84,15 +85,13 @@ export function MoneyTrail({
             <span className="quiet">{latest ? `${time(latest.time)} UTC` : "Start"}</span>
           </span>
           {(focused || account) && onShowAll && <button onClick={onShowAll}>Show all</button>}
-          {!simple && buttons}
-          {!simple && (
-            <div className="switch" role="group" aria-label="View">
-              <button aria-pressed={mode === "map"} onClick={() => setMode("map")}>Map</button>
-              <button aria-pressed={mode === "time"} onClick={() => setMode("time")}>Timeline</button>
-            </div>
-          )}
+          {buttons}
+          <div className="switch" role="group" aria-label="View">
+            <button aria-pressed={mode === "map"} onClick={() => setMode("map")}>Map</button>
+            <button aria-pressed={mode === "time"} onClick={() => setMode("time")}>Timeline</button>
+          </div>
         </div>
-        <Legend roles={mode === "map" && !simple} />
+        <Legend roles={mode === "map"} />
       </div>
       {side?.(shown)}
     </div>
