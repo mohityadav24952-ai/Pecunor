@@ -61,7 +61,7 @@ Only `web/` changed: no API, model, data or result was touched. A first, all-dar
 - Added after that: a day and night button (decision 61). Checked locally in night mode: text contrast on all pages, print, 360, 390 and
   1440 px.
 
-## Easier first visit (2026-12-28, branch `ui-story`, not merged yet)
+## Easier first visit (2026-12-28)
 Only `web/` and documents changed. Decisions 62 to 64.
 - Home: a case that explains itself in four steps, then three cases to start with. Case page: plain title, amounts on the lines of small
   cases, reasons first. Larger headings and more space on all pages.
